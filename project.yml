@@ -1,0 +1,144 @@
+name: Faena
+options:
+  bundleIdPrefix: com.horacioeps
+  deploymentTarget:
+    iOS: "26.0"
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    GENERATE_INFOPLIST_FILE: NO
+    CODE_SIGN_STYLE: Automatic
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "DEBUG $(FAENA_FLAGS)"
+    Release:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(FAENA_FLAGS)"
+configFiles:
+  Debug: Config/Faena.xcconfig
+  Release: Config/Faena.xcconfig
+targets:
+  Faena:
+    type: application
+    supportedDestinations: [iOS, macOS]
+    sources:
+      - path: Faena
+        excludes:
+          - Resources/Info.plist
+          - Resources/Faena-iOS.entitlements
+      - path: Shared
+    postBuildScripts:
+      - name: Fecha de compilación
+        basedOnDependencyAnalysis: false
+        # Without this entry, Xcode copies the Info.plist afterwards and wipes the date.
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)
+        script: |
+          PLIST="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+          STAMP="$(date '+%Y-%m-%d %H:%M')"
+          /usr/libexec/PlistBuddy -c "Delete :FaenaBuildDate" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :FaenaBuildDate string '$STAMP'" "$PLIST"
+    dependencies:
+      - target: FaenaWidget
+        destinationFilters: [iOS]
+      - target: FaenaShare
+        destinationFilters: [iOS]
+    settings:
+      base:
+        PRODUCT_NAME: Faena
+        PRODUCT_BUNDLE_IDENTIFIER: $(FAENA_BUNDLE_ID)
+        MARKETING_VERSION: "0.30.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_FILE: Faena/Resources/Info.plist
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]": Faena/Resources/Faena-iOS.entitlements
+        "CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]": Faena/Resources/Faena-iOS.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_APP_SANDBOX: NO
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    info:
+      path: Faena/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Faena
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        FaenaKeychainGroup: "$(DEVELOPMENT_TEAM).$(FAENA_BUNDLE_ID).shared"
+        FaenaServerURL: "$(FAENA_SERVER_URL)"
+        FaenaVault: "$(FAENA_VAULT_NAME)"
+        FaenaProfile: "$(FAENA_PROFILE)"
+        FaenaAIAuto: "$(FAENA_AI_AUTO)"
+        LSApplicationCategoryType: public.app-category.productivity
+        NSCalendarsFullAccessUsageDescription: Faena muestra los eventos de hoy arriba de la lista Hoy, como Things.
+        NSCalendarsUsageDescription: Faena muestra los eventos de hoy arriba de la lista Hoy, como Things.
+        LSApplicationQueriesSchemes:
+          - obsidian
+        CFBundleURLTypes:
+          - CFBundleURLName: com.horacioeps.faena
+            CFBundleURLSchemes: [faena]
+        UILaunchScreen: {}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+
+  FaenaWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FaenaWidget
+        excludes: [FaenaWidget.entitlements]
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FAENA_BUNDLE_ID).widget
+        MARKETING_VERSION: "0.30.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: FaenaWidget/FaenaWidget.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: FaenaWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Faena
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        FaenaKeychainGroup: "$(DEVELOPMENT_TEAM).$(FAENA_BUNDLE_ID).shared"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  FaenaShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FaenaShare
+        excludes: [FaenaShare.entitlements]
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FAENA_BUNDLE_ID).share
+        MARKETING_VERSION: "0.30.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_ENTITLEMENTS: FaenaShare/FaenaShare.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: FaenaShare/Info.plist
+      properties:
+        CFBundleDisplayName: Faena
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        FaenaKeychainGroup: "$(DEVELOPMENT_TEAM).$(FAENA_BUNDLE_ID).shared"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsText: true
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1

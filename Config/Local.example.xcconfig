@@ -1,0 +1,9 @@
+// Copy this file to Local.xcconfig and fill in what you need. Git ignores Local.xcconfig.
+
+// Your Apple developer team and an identifier of your own: both are needed for iPhone and iPad.
+DEVELOPMENT_TEAM = ABCDE12345
+FAENA_BUNDLE_ID = com.example.faena
+
+// Optional: what the app shows before you open Settings. Write «//» as «/$()/», or the rest is a comment.
+FAENA_SERVER_URL = https:/$()/faena.example.com
+FAENA_VAULT_NAME = MyVault

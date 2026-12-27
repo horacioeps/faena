@@ -1,0 +1,12 @@
+build/
+build-ios/
+Faena.xcodeproj/
+__pycache__/
+.DS_Store
+Config/Local.xcconfig
+server/local.env
+.env*
+*.pem
+*.key
+*.p12
+*.log

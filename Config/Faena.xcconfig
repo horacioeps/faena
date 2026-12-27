@@ -1,0 +1,10 @@
+// Settings shared by every build. Yours go in Local.xcconfig (copy Local.example.xcconfig), which wins over these.
+FAENA_BUNDLE_ID = com.horacioeps.faena
+DEVELOPMENT_TEAM =
+FAENA_SERVER_URL =
+FAENA_VAULT_NAME =
+FAENA_PROFILE =
+FAENA_AI_AUTO = NO
+FAENA_FLAGS =
+
+#include? "Local.xcconfig"
