@@ -1,6 +1,7 @@
 """Faena server tests: python3 -m unittest test_faena_server (from server/)."""
 
 import json
+import re
 import os
 import tempfile
 import threading
@@ -186,6 +187,25 @@ class VaultHTTPTests(unittest.TestCase):
                 return r.status, json.loads(r.read())
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read() or b"{}")
+
+    def test_errors_in_the_language_of_the_app(self):
+        def ask(lang, token="secreto"):
+            req = urllib.request.Request(self.base + "/summaries/remove", method="POST", data=b'{"id": "nada"}')
+            req.add_header("Authorization", f"Bearer {token}")
+            if lang:
+                req.add_header("X-Faena-Language", lang)
+            with self.assertRaises(urllib.error.HTTPError) as c:
+                urllib.request.urlopen(req)
+            return json.loads(c.exception.read())["error"]
+        self.assertEqual(ask("en"), "that task has no summary")
+        self.assertEqual(ask("es"), "esa tarea no tiene resumen")
+        self.assertEqual(ask(None), "esa tarea no tiene resumen")
+        self.assertEqual(ask("en", token="otro"), "invalid token")
+
+    def test_every_error_has_both_languages(self):
+        code = Path(fs.__file__).read_text(encoding="utf-8")
+        loose = re.findall(r'(?:raise \w+\(|"error": )f?"[^"]+"', code)
+        self.assertEqual(loose, [])
 
     def test_task_el_outside_vault(self):
         f = self.root / "Inbox" / "El.md"

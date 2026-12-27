@@ -30,7 +30,7 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 - **Works offline:** it opens with the last copy and sends your changes when the network is back.
 - **Widget, share extension and reminders** on iPhone and iPad.
 - **Tasks from recordings and other sources:** a script of yours can send the tasks it finds in a recording, a meeting or an email, with what was said around them, and you choose which ones enter your notes.
-- **In English and Spanish**, following the language of your device. A few messages from the server are still in Spanish.
+- **In English and Spanish**, following the language of your device.
 - **Bookmarks:** posts that a script of yours leaves in a note, shown with their paragraphs and, if the script sends it, a summary on top.
 
 ![Today, grouped by topic](docs/task.png)

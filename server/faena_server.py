@@ -89,6 +89,14 @@ DEFAULT_STRUCTURE_FILE = "@Sistema/Apps/Faena/Áreas y proyectos.md"
 DEFAULT_BOOKMARKS_DIR = "@Sistema/Apps/Marcadores"
 DEFAULT_DIARY_FILE = "Inbox/Investigación diaria.md"
 
+# The language of the request being answered (each one has its own thread). The app sends it in X-Faena-Language.
+LANGUAGE = threading.local()
+
+
+def say(es: str, en: str) -> str:
+    """A message for the person who uses the app: in English if the app is in English; if not, in Spanish."""
+    return en if getattr(LANGUAGE, "english", False) else es
+
 
 # ---------------------------------------------------------------- model and parsing
 
@@ -269,7 +277,7 @@ def _append_meta(line: str, token: str) -> str:
 def set_date(line: str, name: str, value: str | None) -> str:
     emoji = DATE_FIELDS[name]
     if value is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
-        raise ValueError(f"fecha no válida: {value}")
+        raise ValueError(say(f"fecha no válida: {value}", f"invalid date: {value}"))
     if re.search(re.escape(emoji) + VS + r"\s*" + DATE, line):
         if value is None:
             return _strip_field(line, emoji, with_date=True)
@@ -279,7 +287,7 @@ def set_date(line: str, name: str, value: str | None) -> str:
 
 def set_priority(line: str, name: str | None) -> str:
     if name is not None and name not in PRIORITIES:
-        raise ValueError(f"prioridad no válida: {name}")
+        raise ValueError(say(f"prioridad no válida: {name}", f"invalid priority: {name}"))
     for emoji in PRIORITIES.values():
         line = _strip_field(line, emoji, with_date=False)
     return line if name is None else _append_meta(line, PRIORITIES[name])
@@ -288,7 +296,7 @@ def set_priority(line: str, name: str | None) -> str:
 def set_status(line: str, status: str, today: str) -> str:
     m = TASK_RE.match(line)
     if not m:
-        raise ValueError("no es una tarea")
+        raise ValueError(say("no es una tarea", "this is not a task"))
     if m.group(3) == status:
         return line
     start = m.start(3)
@@ -301,10 +309,10 @@ def set_status(line: str, status: str, today: str) -> str:
 def set_text(line: str, new_text: str) -> str:
     m = TASK_RE.match(line)
     if not m:
-        raise ValueError("no es una tarea")
+        raise ValueError(say("no es una tarea", "this is not a task"))
     new_text = new_text.replace("\n", " ").strip()
     if not new_text:
-        raise ValueError("texto vacío")
+        raise ValueError(say("texto vacío", "the text is empty"))
     body = m.group(4)
     sig = SIGNIFIER_RE.search(body)
     if sig:
@@ -317,7 +325,7 @@ def set_text(line: str, new_text: str) -> str:
 
 def set_reminder(line: str, value: str | None) -> str:
     if value is not None and not re.fullmatch(r"\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?", value):
-        raise ValueError(f"recordatorio no válido: {value}")
+        raise ValueError(say(f"recordatorio no válido: {value}", f"invalid reminder: {value}"))
     line = REMINDER_RE.sub("", line)
     line = re.sub(r"\s*⏰" + VS + r"\s*(?=$|\s)", "", line)
     return line if value is None else _append_meta(line, f"⏰ {value}")
@@ -327,7 +335,7 @@ def set_recurrence(line: str, rule: str | None) -> str:
     if rule is not None:
         rule = re.sub(r"\s+", " ", rule).strip()
         if not re.fullmatch(r"every [A-Za-z0-9 ,]+", rule):
-            raise ValueError(f"regla de repetición no válida: {rule}")
+            raise ValueError(say(f"regla de repetición no válida: {rule}", f"invalid repeat rule: {rule}"))
     line = re.sub(r"\s*🔁" + VS + r"\s*[^" + "".join(SIGNIFIERS) + r"#^]*", " ", line).rstrip()
     return line if rule is None else _append_meta(line, f"🔁 {rule}")
 
@@ -387,10 +395,10 @@ def set_tags(line: str, add: list[str], remove: list[str]) -> str:
     before the metadata. No duplicates (case-insensitive)."""
     m = TASK_RE.match(line)
     if not m:
-        raise ValueError("no es una tarea")
+        raise ValueError(say("no es una tarea", "this is not a task"))
     for tag in [*add, *remove]:
         if not TAG_NAME_RE.fullmatch(tag) or tag.isdigit():
-            raise ValueError(f"etiqueta no válida: {tag}")
+            raise ValueError(say(f"etiqueta no válida: {tag}", f"invalid tag: {tag}"))
     head, body = line[: m.start(4)], m.group(4)
     for tag in remove:
         body = re.sub(r"(^|\s)#" + re.escape(tag) + r"(?![\w/-])", r"\1", body, flags=re.IGNORECASE)
@@ -537,7 +545,7 @@ def render_structure(items: list[dict]) -> str:
         for n in nodes:
             name = re.sub(r"\s+", " ", str(n.get("name", ""))).replace(" · ", " - ").strip()
             if not name:
-                raise ValueError("un área o proyecto no tiene nombre")
+                raise ValueError(say("un área o proyecto no tiene nombre", "an area or project has no name"))
             line = "\t" * depth + "- " + name
             link = n.get("link")
             if link:
@@ -545,7 +553,7 @@ def render_structure(items: list[dict]) -> str:
                 if target.endswith(".md"):
                     target = target[:-3]
                 if target and any(c in target for c in "[]|#\n"):
-                    raise ValueError(f"enlace no válido: {target}")
+                    raise ValueError(say(f"enlace no válido: {target}", f"invalid link: {target}"))
                 if target and link.get("type") == "folder":
                     line += " · 📁 " + target
                 elif target:
@@ -554,14 +562,14 @@ def render_structure(items: list[dict]) -> str:
                 v = n.get(key)
                 if v:
                     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v)):
-                        raise ValueError(f"fecha no válida: {v}")
+                        raise ValueError(say(f"fecha no válida: {v}", f"invalid date: {v}"))
                     line += f" {emoji} {v}"
             if n.get("paused"):
                 line += " " + PAUSED
             out.append(line)
             walk(n.get("children") or [], depth + 1)
         if depth > 8:
-            raise ValueError("demasiados niveles")
+            raise ValueError(say("demasiados niveles", "too many levels"))
 
     walk(items, 0)
     return STRUCTURE_HEADER + "\n".join(out) + ("\n" if out else "")
@@ -657,10 +665,10 @@ def find_block(lines: list[str], line_no: int, block: list[str]) -> int:
     """Where the block is now (the same exact lines), as close to `line_no` as possible."""
     n = len(block)
     if not n:
-        raise NotFoundError("bloque vacío")
+        raise NotFoundError(say("bloque vacío", "the block is empty"))
     cands = [i for i in range(len(lines) - n + 1) if lines[i:i + n] == block]
     if not cands:
-        raise NotFoundError("no encuentro ese bloque en la nota (¿lo cambiaste en Obsidian?)")
+        raise NotFoundError(say("no encuentro ese bloque en la nota (¿lo cambiaste en Obsidian?)", "can’t find that block in the note (did you change it in Obsidian?)"))
     return min(cands, key=lambda i: abs(i - (line_no - 1)))
 
 
@@ -681,7 +689,7 @@ def note_file_name(title: str) -> str:
     t = re.sub(r"\s+", " ", t).strip(" .")
     if len(t) > 80:
         t = t[:80].rsplit(" ", 1)[0].strip(" .")
-    return t or "Nota sin título"
+    return t or say("Nota sin título", "Untitled note")
 
 
 def insert_at_heading_start(target: list[str], block: list[str], heading: str) -> int | None:
@@ -723,7 +731,7 @@ def insert_lines(target: list[str], block: list[str], where: str, heading: str |
         want = (heading or "").strip()
         h = next((i for i, l in enumerate(target) if (m := HEADING_RE.match(l)) and m.group(2).strip() == want), None)
         if h is None:
-            raise NotFoundError(f"no encuentro el encabezado «{want}» en la nota")
+            raise NotFoundError(say(f"no encuentro el encabezado «{want}» en la nota", f"can’t find the heading “{want}” in the note"))
         level = len(HEADING_RE.match(target[h]).group(1))
         end = next((i for i in range(h + 1, len(target))
                     if (m := HEADING_RE.match(target[i])) and len(m.group(1)) <= level), len(target))
@@ -773,7 +781,7 @@ class LineDates:
             try:
                 self._cache = (sig, json.loads(self.path.read_text(encoding="utf-8"))["notes"])
             except (OSError, ValueError, KeyError):
-                raise ValueError(f"{self.path.name} no se puede leer")
+                raise ValueError(say(f"{self.path.name} no se puede leer", f"{self.path.name} can’t be read"))
         return self._cache[1]
 
     def save(self, notes: dict) -> None:
@@ -884,7 +892,7 @@ class TaskStoreFile:
             try:
                 items = json.loads(self.path.read_text(encoding="utf-8"))["items"]
             except (OSError, ValueError, KeyError):
-                raise ValueError(f"{self.path.name} no se puede leer")
+                raise ValueError(say(f"{self.path.name} no se puede leer", f"{self.path.name} can’t be read"))
             by_text: dict[str, str | None] = {}
             for k, v in items.items():
                 by_text[v["text"]] = None if v["text"] in by_text else k
@@ -1120,9 +1128,9 @@ class Vault:
         rel = unicodedata.normalize("NFC", rel)
         p = (self.root / rel).resolve()
         if self.root.resolve() not in p.parents or p.suffix != ".md":
-            raise PermissionError("ruta fuera del vault")
+            raise PermissionError(say("ruta fuera del vault", "the path is outside the vault"))
         if any(part.startswith(".") for part in Path(rel).parts):
-            raise PermissionError("ruta oculta")
+            raise PermissionError(say("ruta oculta", "the path is hidden"))
         if rel not in self.twins:
             self.scan()
         paths = self.twins.get(rel)
@@ -1143,7 +1151,7 @@ class Vault:
 
     def _write(self, p: Path, text: str, mtime_before: float) -> None:
         if p.exists() and p.stat().st_mtime != mtime_before:
-            raise ConflictError("la nota cambió mientras se editaba; vuelve a intentarlo")
+            raise ConflictError(say("la nota cambió mientras se editaba; vuelve a intentarlo", "the note changed while it was being edited; try again"))
         rel = unicodedata.normalize("NFC", os.path.relpath(p, self.root))
         targets = [p] + [q for q in self.twins.get(rel, []) if q != p]
         for q in targets:  # the live one first; then the other copies with the same text
@@ -1164,14 +1172,14 @@ class Vault:
             want_done = changes.get("status") in OPEN_STATUSES
             idx, already = resolve_line(lines, line_no, original, want_done)
             if idx is None:
-                raise NotFoundError("no encuentro la tarea en la nota (¿la editaste en Obsidian?)")
+                raise NotFoundError(say("no encuentro la tarea en la nota (¿la editaste en Obsidian?)", "can’t find the task in the note (did you edit it in Obsidian?)"))
             current = lines[idx]
             nxt = None
             completing = "status" in changes and changes["status"] in DONE_STATUSES and not already
             if completing and RECURRENCE_RE.search(current):
                 nxt = next_occurrence(current, self.today())
                 if nxt is None:
-                    raise UnprocessableError("tarea recurrente con una regla que Faena no sabe repetir: complétala en Obsidian")
+                    raise UnprocessableError(say("tarea recurrente con una regla que Faena no sabe repetir: complétala en Obsidian", "this task repeats with a rule that Faena can’t follow: complete it in Obsidian"))
             line_changes = {k: v for k, v in changes.items() if k != "notes"}
             new = current if already and set(line_changes) <= {"status"} else apply_changes(current, line_changes, self.today())
             old_lines = list(lines)
@@ -1202,7 +1210,7 @@ class Vault:
             lines = content.splitlines()
             idx, _ = resolve_line(lines, line_no, original, False)
             if idx is None:
-                raise NotFoundError("no encuentro la tarea en la nota (¿la editaste en Obsidian?)")
+                raise NotFoundError(say("no encuentro la tarea en la nota (¿la editaste en Obsidian?)", "can’t find the task in the note (did you edit it in Obsidian?)"))
             end = block_end(lines, idx)
             block = lines[idx:end]
             base_indent = re.match(r"^\s*", block[0]).group(0)
@@ -1263,13 +1271,13 @@ class Vault:
             expected = original.strip()
             exact = [i for i, l in enumerate(lines) if l.strip() == expected and TASK_RE.match(l)]
             if not exact:
-                raise NotFoundError("no encuentro la tarea en la nota (¿la editaste en Obsidian?)")
+                raise NotFoundError(say("no encuentro la tarea en la nota (¿la editaste en Obsidian?)", "can’t find the task in the note (did you edit it in Obsidian?)"))
             idx = min(exact, key=lambda i: abs(i - (line_no - 1)))
             end = block_end(lines, idx)
             block = lines[idx:end]
             n_sub = sum(1 for l in block[1:] if TASK_RE.match(l))
             if n_sub and not subtasks:
-                raise SubtasksError(f"la tarea tiene {n_sub} subtareas: confirma que las borras también")
+                raise SubtasksError(say(f"la tarea tiene {n_sub} subtareas: confirma que las borras también", f"the task has {n_sub} subtasks: confirm that you want to delete them too"))
             rest = lines[:idx] + lines[end:]
             self._backup(rel, p)
             self._write(p, nl.join(rest) + (nl if trailing and rest else ""), st.st_mtime)
@@ -1305,7 +1313,7 @@ class Vault:
         """Puts what was deleted back in its note, below the line that was above it (if still there)."""
         entry = next((e for e in self.trash(limit=10_000) if e["id"] == entry_id), None)
         if entry is None:
-            raise NotFoundError("eso ya no está en la papelera")
+            raise NotFoundError(say("eso ya no está en la papelera", "that is no longer in the trash"))
         rel, block = entry["path"], entry["lines"]
         p = self.safe_path(rel)
         with self.lock:
@@ -1424,7 +1432,7 @@ class Vault:
         nid = str(n.get("id") or "").strip()
         topic = str(n.get("topic") or "").strip()
         if not nid or not topic:
-            raise ValueError("faltan id o topic")
+            raise ValueError(say("faltan id o topic", "id or topic is missing"))
         items = []
         for i, it in enumerate(n.get("items") or []):
             t = " ".join(str(it.get("t") or "").split())
@@ -1482,7 +1490,7 @@ class Vault:
             d = self._notif_state()
             n = d["items"].get(nid)
             if not n or n.get("done"):
-                raise NotFoundError("no existe esa notificación")
+                raise NotFoundError(say("no existe esa notificación", "that notice doesn’t exist"))
             texts, saved = self.notification_context(nid), 0
             for it in n["items"]:
                 v = items.get(str(it["i"]))
@@ -1509,7 +1517,7 @@ class Vault:
             d = self._notif_state()
             n = d["items"].get(nid)
             if not n or n.get("done"):
-                raise NotFoundError("no existe esa notificación")
+                raise NotFoundError(say("no existe esa notificación", "that notice doesn’t exist"))
             for it in n["items"]:
                 if not it["s"] and subs.get(str(it["i"])):
                     it["s"] = " ".join(str(subs[str(it["i"])]).split())[:120]
@@ -1534,7 +1542,7 @@ class Vault:
         with self.lock:
             n = self._notif_state()["items"].get(nid)
         if not n:
-            raise NotFoundError("no existe esa notificación")
+            raise NotFoundError(say("no existe esa notificación", "that notice doesn’t exist"))
         if n.get("done"):
             return {"created": [], "done": n["done"]}
         notes = [str(x or "") for x in notes or []] + [""] * len(tasks)
@@ -1584,9 +1592,9 @@ class Vault:
         sid = str(s.get("id") or "").strip()
         text = " ".join(str(s.get("text") or "").split())
         if not sid or not text:
-            raise ValueError("faltan id o texto")
+            raise ValueError(say("faltan id o texto", "id or text is missing"))
         if len(text) > self.SUMMARY_MAX:
-            raise ValueError("resumen demasiado largo")
+            raise ValueError(say("resumen demasiado largo", "the summary is too long"))
         rec = {"text": text, "path": str(s.get("path") or ""), "match": str(s.get("match") or ""),
                "by": str(s.get("by") or ""), "at": dt.datetime.now().isoformat(timespec="seconds")}
         with self.lock:
@@ -1603,7 +1611,7 @@ class Vault:
             d = self._summary_state()
             rec = d["items"].pop(sid, None)
             if rec is None:
-                raise NotFoundError("esa tarea no tiene resumen")
+                raise NotFoundError(say("esa tarea no tiene resumen", "that task has no summary"))
             rec["removed_at"] = dt.datetime.now().isoformat(timespec="seconds")
             d["removed"][sid] = rec
             self._save_summary_state(d)
@@ -1616,7 +1624,7 @@ class Vault:
             d = self._summary_state()
             rec = d["removed"].pop(sid, None)
             if rec is None:
-                raise NotFoundError("no hay un resumen quitado para esa tarea")
+                raise NotFoundError(say("no hay un resumen quitado para esa tarea", "that task has no removed summary"))
             rec.pop("removed_at", None)
             d["items"][sid] = rec
             self._save_summary_state(d)
@@ -1687,10 +1695,10 @@ class Vault:
     def save_cover(self, tid: str, image: bytes, concept: str, by: str) -> dict:
         """Saves a task's cover image (JPEG). The file name is its hash."""
         if not image.startswith(b"\xff\xd8"):
-            raise ValueError("la imagen no es JPEG")
+            raise ValueError(say("la imagen no es JPEG", "the image is not a JPEG"))
         t = next((t for t in self.scan() if t.id == tid), None)
         if t is None:
-            raise NotFoundError("no existe esa tarea")
+            raise NotFoundError(say("no existe esa tarea", "that task doesn’t exist"))
         name = hashlib.sha1(image).hexdigest()[:16] + ".jpg"
         self.covers_dir.mkdir(parents=True, exist_ok=True)
         (self.covers_dir / name).write_bytes(image)
@@ -1700,10 +1708,10 @@ class Vault:
 
     def cover_file(self, name: str) -> Path:
         if not re.fullmatch(r"[0-9a-f]{16}\.jpg", name):
-            raise NotFoundError("no existe esa carátula")
+            raise NotFoundError(say("no existe esa carátula", "that cover doesn’t exist"))
         p = self.covers_dir / name
         if not p.exists():
-            raise NotFoundError("no existe esa carátula")
+            raise NotFoundError(say("no existe esa carátula", "that cover doesn’t exist"))
         return p
 
     def remove_covers(self, restore: bool = False) -> dict:
@@ -1712,7 +1720,7 @@ class Vault:
             try:
                 items = dict(self.covers._load())
             except ValueError:
-                raise ValueError("caratulas.json no se puede leer")
+                raise ValueError(say("caratulas.json no se puede leer", "caratulas.json can’t be read"))
             for v in items.values():
                 if restore:
                     v.pop("removed", None)
@@ -1730,7 +1738,7 @@ class Vault:
                 d["snoozed"].pop(b["id"], None)
             else:
                 if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(b.get("until", ""))):
-                    raise ValueError("fecha no válida")
+                    raise ValueError(say("fecha no válida", "invalid date"))
                 d["snoozed"][b["id"]] = {"path": b["path"], "until": b["until"], "title": block_title(list(b["lines"]))}
             self._save_block_state(d)
             self._log({"op": "block-" + b["op"], "id": b["id"], "until": b.get("until")})
@@ -1860,7 +1868,7 @@ class Vault:
             if p.exists():
                 before = p.stat().st_mtime
                 if mtime is not None and abs(before - float(mtime)) > 1e-3:
-                    raise ConflictError("la nota cambió en otro sitio")
+                    raise ConflictError(say("la nota cambió en otro sitio", "the note was changed somewhere else"))
                 self._backup(rel, p)
             else:
                 before = 0
@@ -1943,7 +1951,7 @@ class Vault:
             elif op == "task":
                 first = re.sub(r"^\s*(#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|>\s*)", "", block[0]).strip()
                 if not first:
-                    raise ValueError("la primera línea del bloque está vacía")
+                    raise ValueError(say("la primera línea del bloque está vacía", "the first line of the block is empty"))
                 line = default_start(set_date("- [ ] " + first, "created", self.today()), self.today())
                 extra = [l for l in block[1:]]
                 cut = min((len(l.expandtabs(4)) - len(l.expandtabs(4).lstrip()) for l in extra if l.strip()), default=0)
@@ -2007,7 +2015,7 @@ class Vault:
                     if not dest.endswith(".md"):
                         dest += ".md"
                     if dest == unicodedata.normalize("NFC", rel):
-                        raise ValueError("el bloque ya está en esa nota")
+                        raise ValueError(say("el bloque ya está en esa nota", "the block is already in that note"))
                     where = b.get("where", "end")
                     moved = block
                 dest_p = self.safe_path(dest)
@@ -2030,7 +2038,7 @@ class Vault:
                 self._log({"op": "block-move", "path": rel, "dest": dest, "where": b.get("where"), "lines": block})
                 result["dest"] = dest
             else:
-                raise ValueError(f"operación desconocida: {op}")
+                raise ValueError(say(f"operación desconocida: {op}", f"unknown operation: {op}"))
         return result
 
     # ------------------------------------------------ areas and projects
@@ -2087,7 +2095,7 @@ class Vault:
         with self.lock:
             if p.exists():
                 if mtime is None or p.stat().st_mtime != mtime:
-                    raise ConflictError("la nota de áreas y proyectos cambió en Obsidian; vuelve a intentarlo")
+                    raise ConflictError(say("la nota de áreas y proyectos cambió en Obsidian; vuelve a intentarlo", "the note with your areas and projects changed in Obsidian; try again"))
                 self._backup(self.structure_file, p)
                 self._write(p, text, p.stat().st_mtime)
             else:
@@ -2120,7 +2128,7 @@ class Vault:
         p = self.safe_path(rel)
         texts = text if isinstance(text, list) else [text]
         if not texts or any(not t.strip() for t in texts):
-            raise ValueError("texto vacío")
+            raise ValueError(say("texto vacío", "the text is empty"))
         lines_new, starts = [], []
         extra = notes if isinstance(notes, list) else [""] * (len(texts) - 1) + [notes]
         for t, x in zip(texts, list(extra) + [""] * len(texts)):
@@ -2225,15 +2233,16 @@ class Handler(BaseHTTPRequestHandler):
     def _body(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
         if n > 4_000_000:
-            raise ValueError("cuerpo demasiado grande")
+            raise ValueError(say("cuerpo demasiado grande", "the request is too large"))
         return json.loads(self.rfile.read(n) or b"{}")
 
     def _route(self, method: str) -> None:
+        LANGUAGE.english = self.headers.get("X-Faena-Language", "").lower().startswith("en")
         url = urlparse(self.path)
         if url.path == "/health":
             return self._send(200, {"ok": True, "version": self.server_version})
         if not self._authorized():
-            return self._send(401, {"error": "token no válido"})
+            return self._send(401, {"error": say("token no válido", "invalid token")})
         try:
             if method == "GET" and url.path == "/tasks":
                 return self._list(parse_qs(url.query))
@@ -2363,7 +2372,7 @@ class Handler(BaseHTTPRequestHandler):
                 if "text" in b.get("changes", {}):
                     self.vault.carry(url.path.rsplit("/", 1)[1], t)
                 return self._send(200, task_json(t, self.vault))
-            return self._send(404, {"error": "no existe"})
+            return self._send(404, {"error": say("no existe", "not found")})
         except NotFoundError as e:
             return self._send(409, {"error": str(e), "code": "not_found"})
         except ConflictError as e:
@@ -2375,7 +2384,7 @@ class Handler(BaseHTTPRequestHandler):
         except PermissionError as e:
             return self._send(403, {"error": str(e)})
         except (KeyError, ValueError, json.JSONDecodeError) as e:
-            return self._send(400, {"error": f"petición no válida: {e}"})
+            return self._send(400, {"error": say(f"petición no válida: {e}", f"invalid request: {e}")})
 
     def _list(self, q: dict) -> None:
         tasks = self.vault.scan()
@@ -2415,20 +2424,20 @@ def watch_dates(vault: Vault, every: int = 60) -> None:
         try:
             vault.dates.watch(vault.watched_notes())
             last = None
-        except Exception as e:  # noqa: BLE001: un fallo aquí no puede parar el servidor
+        except Exception as e:  # noqa: BLE001: a failure here must not stop the server
             if str(e) != last:
                 last = str(e)
-                print(f"fechas: {last}", flush=True)
+                print(f"dates: {last}", flush=True)
         time.sleep(every)
 
 
 def main() -> None:
     vault_path = os.environ.get("FAENA_VAULT")
     if not vault_path or not Path(vault_path).is_dir():
-        sys.exit("FAENA_VAULT no apunta a una carpeta")
+        sys.exit("FAENA_VAULT does not point to a folder")
     token = os.environ.get("FAENA_TOKEN")
     if not token and os.environ.get("FAENA_INSECURE") != "1":
-        sys.exit("falta FAENA_TOKEN")
+        sys.exit("FAENA_TOKEN is missing")
     exclude = [s.strip() for s in os.environ.get("FAENA_EXCLUDE", ",".join(DEFAULT_EXCLUDE)).split(",") if s.strip()]
     vault = Vault(
         Path(vault_path),
@@ -2445,7 +2454,7 @@ def main() -> None:
     host = os.environ.get("FAENA_HOST", "127.0.0.1")
     port = int(os.environ.get("FAENA_PORT", "8770"))
     n = len(vault.scan())
-    print(f"Faena en http://{host}:{port} · {n} tareas en {vault_path}", flush=True)
+    print(f"Faena at http://{host}:{port} · {n} tasks in {vault_path}", flush=True)
     threading.Thread(target=watch_dates, args=(vault,), daemon=True).start()
     ThreadingHTTPServer((host, port), Handler).serve_forever()
 

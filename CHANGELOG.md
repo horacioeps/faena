@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.1 · 28 December 2026
+
+- **The server’s error messages are in English** when the app is in English. Update the server too: it is `server/faena_server.py`.
+
 ## 0.31.0 · 27 December 2026
 
 - **The app is now in English**, and still in Spanish: it follows the language of your device. The AI answers in the same language.

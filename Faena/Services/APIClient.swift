@@ -35,6 +35,7 @@ struct APIClient {
         r.httpBody = body
         r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        r.setValue(AppLanguage.isEnglish ? "en" : "es", forHTTPHeaderField: "X-Faena-Language")   // for the error messages
         return r
     }
 
