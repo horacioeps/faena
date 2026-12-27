@@ -16,7 +16,7 @@ enum FolderClusters {
     static func levels(_ path: String) -> [String] {
         var parts = path.split(separator: "/").dropLast().map(String.init)
         if parts.first == "@" { parts.removeFirst() }
-        if parts.isEmpty { return ["Raíz del vault"] }
+        if parts.isEmpty { return [tr("Raíz del vault")] }
         if parts.count > 3 { parts = Array(parts.prefix(2)) + [parts.dropFirst(2).joined(separator: " › ")] }
         return parts
     }

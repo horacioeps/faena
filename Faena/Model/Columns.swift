@@ -10,30 +10,30 @@ enum TaskColumn: String, Codable, CaseIterable, Identifiable {
     /// Header text.
     var label: String {
         switch self {
-        case .title: "Tarea"
+        case .title: tr("Tarea")
         case .el: "EL"
-        case .priority: "Prioridad"
-        case .due: "Vence"
-        case .start: "Inicio"
-        case .scheduled: "Programada"
-        case .created: "Creada"
-        case .note: "Nota o proyecto"
-        case .tags: "Etiquetas"
+        case .priority: tr("Prioridad")
+        case .due: tr("Vence")
+        case .start: tr("Inicio")
+        case .scheduled: tr("Programada")
+        case .created: tr("Creada")
+        case .note: tr("Nota o proyecto")
+        case .tags: tr("Etiquetas")
         }
     }
 
     /// Column menu text.
     var menuLabel: String {
         switch self {
-        case .title: "Tarea"
-        case .el: "EL (eliminación)"
-        case .priority: "Prioridad"
-        case .due: "📅 Fecha límite"
-        case .start: "🛫 Fecha de inicio"
-        case .scheduled: "⏳ Fecha programada"
-        case .created: "➕ Fecha de creación"
-        case .note: "Nota o proyecto"
-        case .tags: "Etiquetas"
+        case .title: tr("Tarea")
+        case .el: tr("EL (eliminación)")
+        case .priority: tr("Prioridad")
+        case .due: tr("📅 Fecha límite")
+        case .start: tr("🛫 Fecha de inicio")
+        case .scheduled: tr("⏳ Fecha programada")
+        case .created: tr("➕ Fecha de creación")
+        case .note: tr("Nota o proyecto")
+        case .tags: tr("Etiquetas")
         }
     }
 

@@ -29,12 +29,12 @@ enum TodayTab: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .list: "Lista"
-        case .date: "Fecha"
-        case .topic: "Tema"
-        case .effort: "Esfuerzo"
-        case .urgency: "Urgencia"
-        case .action: "Acción"
+        case .list: tr("Lista")
+        case .date: tr("Fecha")
+        case .topic: tr("Tema")
+        case .effort: tr("Esfuerzo")
+        case .urgency: tr("Urgencia")
+        case .action: tr("Acción")
         }
     }
 
@@ -78,7 +78,7 @@ enum TodayTab: String, CaseIterable, Identifiable {
         var newest: [String: Date] = [:]
         for b in blocks {
             guard let d = b.addedDate else { continue }
-            let name = b.addedBefore == true ? "Hasta el \(BlockDate.day(d))" : d >= week ? "Últimos 7 días" : BlockDate.month(d)
+            let name = b.addedBefore == true ? tr("Hasta el \(BlockDate.day(d))") : d >= week ? tr("Últimos 7 días") : BlockDate.month(d)
             ids[name, default: []].append(b.id)
             newest[name] = max(newest[name] ?? .distantPast, b.addedBefore == true ? d.addingTimeInterval(-1) : d)
         }

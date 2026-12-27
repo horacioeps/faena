@@ -70,7 +70,7 @@ struct RootView: View {
                         sidebarRow(.inbox)
                         ForEach([SmartList.today, .upcoming, .anytime, .someday]) { sidebarRow($0) }
                     }
-                } header: { blockHeader("Listas", "listas") }
+                } header: { blockHeader(tr("Listas"), "listas") }
                 Section {
                     if !isFolded("procesar") {
                     NavigationLink(value: Destination.daily) {
@@ -122,7 +122,7 @@ struct RootView: View {
                     }
                     sidebarRow(.agents)
                     }
-                } header: { blockHeader("Procesar", "procesar") }
+                } header: { blockHeader(tr("Procesar"), "procesar") }
                 Section {
                     if !isFolded("mas") {
                     ForEach([SmartList.priority, .inProgress, .projects]) { sidebarRow($0) }
@@ -150,7 +150,7 @@ struct RootView: View {
                     }
                     sidebarRow(.logbook)
                     }
-                } header: { blockHeader("Más", "mas") }
+                } header: { blockHeader(tr("Más"), "mas") }
                 // Areas and, under each one, its projects and subprojects. The area's arrow folds the block.
                 ForEach(store.structure.items) { area in
                     Section {
@@ -278,7 +278,7 @@ struct RootView: View {
             }
         }
         .animation(.snappy, value: store.toast)
-        .alert("Faena", isPresented: Binding(get: { store.message != nil && !(store.message?.hasPrefix("Sin conexión") ?? false) }, set: { if !$0 { store.message = nil } })) {
+        .alert("Faena", isPresented: Binding(get: { store.message != nil && !(store.message?.hasPrefix(tr("Sin conexión")) ?? false) }, set: { if !$0 { store.message = nil } })) {
             Button("Vale", role: .cancel) { store.message = nil }
         } message: {
             Text(store.message ?? "")
@@ -346,7 +346,7 @@ struct RootView: View {
             // in its folder.
             guard case .node(let key) = target, let n = store.structure.node(key), let b = store.block(id: String(item.dropFirst(12))),
                   let dest = store.target(for: n) else {
-                store.message = "Suelta el bloque en un área o proyecto con nota o carpeta asociada."
+                store.message = tr("Suelta el bloque en un área o proyecto con nota o carpeta asociada.")
                 return false
             }
             Task { await store.moveBlock(b, to: dest) }
@@ -362,7 +362,7 @@ struct RootView: View {
         case .list(.inProgress): store.apply(t, TaskChanges(status: "/"))
         case .node(let key):
             guard let n = store.structure.node(key), n.link?.type == .note, let path = n.path else {
-                store.message = "Ese área o proyecto no tiene una nota asociada: edítalo para elegirla."
+                store.message = tr("Ese área o proyecto no tiene una nota asociada: edítalo para elegirla.")
                 return false
             }
             Task { await store.move(t, to: path) }
@@ -372,10 +372,10 @@ struct RootView: View {
     }
 
     private func nodeHelp(_ n: StructureNode) -> String {
-        var s = n.isArea ? "Área «\(n.name)»" : "Proyecto «\(n.name)»"
-        if let link = n.link { s += " · \(link.type == .note ? "nota" : "carpeta") \(link.target)" } else { s += " · sin nota asociada" }
-        if !n.isArea, let o = n.open, let d = n.done { s += " · \(d) hechas de \(o + d)" }
-        return s + ". Clic derecho: editar, subir, bajar, quitar"
+        var s = n.isArea ? tr("Área «\(n.name)»") : tr("Proyecto «\(n.name)»")
+        if let link = n.link { s += " · \(link.type == .note ? tr("nota") : tr("carpeta")) \(link.target)" } else { s += tr(" · sin nota asociada") }
+        if !n.isArea, let o = n.open, let d = n.done { s += tr(" · \(d) hechas de \(o + d)") }
+        return s + tr(". Clic derecho: editar, subir, bajar, quitar")
     }
 
     @ViewBuilder private func nodeMenu(_ node: StructureNode) -> some View {
@@ -491,11 +491,11 @@ struct RootView: View {
     /// Connection notice: no internet, server down or changes waiting to be sent.
     private var connectionNotice: some View {
         let n = store.pendingCount
-        let pendingText = n == 1 ? "1 cambio por enviar" : "\(n) cambios por enviar"
+        let pendingText = n == 1 ? tr("1 cambio por enviar") : tr("\(n) cambios por enviar")
         let (icon, color, title, detail): (String, Color, String, String?) = {
-            if !store.isConfigured { return ("exclamationmark.triangle.fill", .orange, "Configura el servidor", nil) }
+            if !store.isConfigured { return ("exclamationmark.triangle.fill", .orange, tr("Configura el servidor"), nil) }
             switch store.link {
-            case .noInternet: return ("wifi.slash", .orange, "Sin internet", nil)
+            case .noInternet: return ("wifi.slash", .orange, tr("Sin internet"), nil)
             case .server(let t, let d): return ("exclamationmark.icloud.fill", .red, t, d)
             case .ok: return ("arrow.triangle.2.circlepath", Theme.blue, pendingText, nil)
             }
@@ -508,7 +508,7 @@ struct RootView: View {
             .textRole(.title)
             if let detail { Text(detail).textRole(.meta).foregroundStyle(.secondary).multilineTextAlignment(.center) }
             if store.isConfigured && store.link != .ok && n > 0 {
-                Text(pendingText + " al volver").textRole(.meta).foregroundStyle(.secondary)
+                Text(pendingText + tr(" al volver")).textRole(.meta).foregroundStyle(.secondary)
             }
         }
         .padding(8)
@@ -518,24 +518,24 @@ struct RootView: View {
     }
 
     private func deleteMessage(_ t: TaskItem) -> String {
-        var parts = ["Se quita del todo de «\(t.note)» la línea de la tarea"]
-        if !(t.notes ?? "").isEmpty { parts.append("sus notas") }
+        var parts = [tr("Se quita del todo de «\(t.note)» la línea de la tarea")]
+        if !(t.notes ?? "").isEmpty { parts.append(tr("sus notas")) }
         let subs = store.descendants(of: t).count
-        if subs > 0 { parts.append("sus \(subs) subtareas") }
-        var s = parts.count == 1 ? parts[0] : parts.dropLast().joined(separator: ", ") + " y " + parts.last!
-        s += ". No queda ✅ ni ❌: desaparece de Obsidian."
-        if t.isRecurring { s += " Se repite: tampoco se creará la siguiente." }
-        s += " Queda una copia en la papelera de Faena (Tarea → Papelera) para restaurarla."
+        if subs > 0 { parts.append(tr("sus \(subs) subtareas")) }
+        var s = parts.count == 1 ? parts[0] : parts.dropLast().joined(separator: ", ") + tr(" y ") + parts.last!
+        s += tr(". No queda ✅ ni ❌: desaparece de Obsidian.")
+        if t.isRecurring { s += tr(" Se repite: tampoco se creará la siguiente.") }
+        s += tr(" Queda una copia en la papelera de Faena (Tarea → Papelera) para restaurarla.")
         return s
     }
 
     private var filterSummary: String {
         var parts: [String] = []
-        if let tag = store.tagFilter { parts.append(tag == TaskStore.untagged ? "Sin etiqueta" : "#\(tag)") }
+        if let tag = store.tagFilter { parts.append(tag == TaskStore.untagged ? tr("Sin etiqueta") : "#\(tag)") }
         parts += Priority.allCases.filter { store.priorityFilter.contains($0) }.map(\.emoji)
-        if store.noPriorityFilter { parts.append("Sin prioridad") }
+        if store.noPriorityFilter { parts.append(tr("Sin prioridad")) }
         parts += ELBand.allCases.filter { store.elFilter.contains($0) }.map(\.label)
-        return "Filtro: " + parts.joined(separator: " ")
+        return tr("Filtro: ") + parts.joined(separator: " ")
     }
 
     private var addButton: some View {

@@ -27,10 +27,10 @@ struct QuickAddView: View {
                 Section("Cuándo") {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
-                            option("Hoy", Day.today)
-                            option("Mañana", Day.offset(1))
-                            option("Finde", Day.weekend)
-                            option("Lunes", Day.nextWeek)
+                            option(tr("Hoy"), Day.today)
+                            option(tr("Mañana"), Day.offset(1))
+                            option(tr("Finde"), Day.weekend)
+                            option(tr("Lunes"), Day.nextWeek)
                         }
                     }
                 }

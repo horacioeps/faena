@@ -43,7 +43,7 @@ struct TaskItem: Codable, Identifiable, Hashable {
     /// The note's folder («Investigación/Grupo/Proyectos»), for grouping like projects.
     var folder: String {
         let parts = path.split(separator: "/").dropLast()
-        return parts.isEmpty ? "Raíz" : parts.joined(separator: "/")
+        return parts.isEmpty ? tr("Raíz") : parts.joined(separator: "/")
     }
 
     /// Text without tags or link syntax, for the row (tags are shown separately).
@@ -69,11 +69,11 @@ enum Priority: String, Codable, CaseIterable, Identifiable, Comparable {
 
     var label: String {
         switch self {
-        case .highest: "Máxima"
-        case .high: "Alta"
-        case .medium: "Media"
-        case .low: "Baja"
-        case .lowest: "Mínima"
+        case .highest: tr("Máxima")
+        case .high: tr("Alta")
+        case .medium: tr("Media")
+        case .low: tr("Baja")
+        case .lowest: tr("Mínima")
         }
     }
 

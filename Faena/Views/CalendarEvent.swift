@@ -26,7 +26,7 @@ enum TaskCalendar {
         e.endDate = allDay ? start : start.addingTimeInterval(Double(minutes) * 60)
         e.calendar = calendar ?? store.defaultCalendarForNewEvents
         e.url = ObsidianLink.url(for: task)
-        var notes = "Tarea de Faena · nota de Obsidian: \(task.note)"
+        var notes = tr("Tarea de Faena · nota de Obsidian: \(task.note)")
         if let n = task.notes, !n.isEmpty { notes += "\n\n" + n }
         e.notes = notes
         if let alertMinutes { e.addAlarm(EKAlarm(relativeOffset: -Double(alertMinutes) * 60)) }
@@ -60,7 +60,7 @@ struct CalendarEventSheet: View {
                 TextField("Título", text: $title)
                 Toggle("Todo el día", isOn: $allDay)
                 DatePicker("Empieza", selection: $start, displayedComponents: allDay ? [.date] : [.date, .hourAndMinute])
-                    .environment(\.locale, Locale(identifier: "es_ES"))
+                    .environment(\.locale, AppLanguage.locale)
                 if !allDay {
                     Picker("Duración", selection: $minutes) {
                         ForEach([15, 30, 45, 60, 90, 120, 180], id: \.self) { m in
@@ -135,11 +135,11 @@ struct CalendarEventSheet: View {
                                  alertMinutes: alert >= 0 ? alert : nil, task: task)
             AppSettings.lastCalendarID = calendarID
             if setStart { store.setWhen(task, Day.string(start)) }
-            let fmt = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(Locale(identifier: "es_ES")))
-            store.toast = "Añadida a Calendario: \(allDay ? Day.label(Day.string(start)) : fmt)"
+            let fmt = start.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute().locale(AppLanguage.locale))
+            store.toast = tr("Añadida a Calendario: \(allDay ? Day.label(Day.string(start)) : fmt)")
             dismiss()
         } catch {
-            store.message = "No se pudo crear el evento: \(error.localizedDescription)"
+            store.message = tr("No se pudo crear el evento: \(error.localizedDescription)")
             saving = false
         }
     }

@@ -6,7 +6,7 @@
 
 <sub>The tasks in the pictures are invented. `scripts/demo_server.py` makes that vault, so you can try the app without touching yours.</sub>
 
-> **Before you start:** the interface is in Spanish, and Faena needs a small server next to a synced copy of your vault. It is a personal project shared as it is, made for people comfortable with a terminal.
+> **Before you start:** Faena needs a small server next to a synced copy of your vault. It is a personal project shared as it is, made for people comfortable with a terminal.
 
 ## How it works
 
@@ -29,14 +29,17 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 - **A trash** that puts a deleted line back in its note.
 - **Works offline:** it opens with the last copy and sends your changes when the network is back.
 - **Widget, share extension and reminders** on iPhone and iPad.
-- **Notices from your own scripts:** any program can send proposed tasks to the server, with their context, and you choose which ones enter your notes.
+- **Tasks from recordings and other sources:** a script of yours can send the tasks it finds in a recording, a meeting or an email, with what was said around them, and you choose which ones enter your notes.
+- **In English and Spanish**, following the language of your device. A few messages from the server are still in Spanish.
 - **Bookmarks:** posts that a script of yours leaves in a note, shown with their paragraphs and, if the script sends it, a summary on top.
 
 ![Today, grouped by topic](docs/task.png)
 
 ![Daily notes: every loose paragraph is a row waiting for a decision](docs/daily.png)
 
-![A notice with two proposed tasks; the first one is open and shows where it comes from](docs/notices.png)
+![Two tasks proposed from a meeting; the first one is open and shows what was said](docs/notices.png)
+
+![Bookmarks: the summary on top, the original text one click away](docs/bookmarks.png)
 
 <img src="docs/iphone.png" width="320" alt="Today on the iPhone">
 

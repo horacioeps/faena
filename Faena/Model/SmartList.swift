@@ -8,16 +8,16 @@ enum SmartList: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .inbox: "Entrada"
-        case .today: "Hoy"
-        case .upcoming: "Próximo"
-        case .anytime: "En cualquier momento"
-        case .someday: "Algún día"
-        case .priority: "Prioritarias"
-        case .inProgress: "En marcha"
-        case .projects: "Por nota"
-        case .logbook: "Registro"
-        case .agents: "Agentes"
+        case .inbox: tr("Entrada")
+        case .today: tr("Hoy")
+        case .upcoming: tr("Próximo")
+        case .anytime: tr("En cualquier momento")
+        case .someday: tr("Algún día")
+        case .priority: tr("Prioritarias")
+        case .inProgress: tr("En marcha")
+        case .projects: tr("Por nota")
+        case .logbook: tr("Registro")
+        case .agents: tr("Agentes")
         }
     }
 
@@ -54,16 +54,16 @@ enum SmartList: String, CaseIterable, Identifiable, Hashable {
     /// Short explanation (the text that appears on hover).
     var explanation: String {
         switch self {
-        case .inbox: "Entrada: tareas nuevas sin fecha propia (creadas en los últimos 7 días o en la nota de entrada). Las nuevas empiezan hoy, así que también salen en Hoy"
-        case .today: "Hoy: tareas con inicio, programada o fecha límite hoy o antes. Esta tarde va al final"
-        case .upcoming: "Próximo: tareas con fecha en el futuro, por día"
-        case .anytime: "En cualquier momento: lo que se puede hacer ya (sin inicio futuro), por carpetas"
-        case .someday: "Algún día: tareas con la etiqueta #someday"
-        case .priority: "Prioritarias: tareas abiertas con prioridad, de la más alta a la más baja"
-        case .inProgress: "En marcha: tareas marcadas [/]"
-        case .projects: "Por nota: todas las tareas abiertas, por carpetas y notas del vault"
-        case .logbook: "Registro: tareas completadas en los últimos 14 días y proyectos completados"
-        case .agents: "Agentes: tareas ligadas a una sesión de Claude Code o Cursor y, en el Mac, las sesiones que te están esperando"
+        case .inbox: tr("Entrada: tareas nuevas sin fecha propia (creadas en los últimos 7 días o en la nota de entrada). Las nuevas empiezan hoy, así que también salen en Hoy")
+        case .today: tr("Hoy: tareas con inicio, programada o fecha límite hoy o antes. Esta tarde va al final")
+        case .upcoming: tr("Próximo: tareas con fecha en el futuro, por día")
+        case .anytime: tr("En cualquier momento: lo que se puede hacer ya (sin inicio futuro), por carpetas")
+        case .someday: tr("Algún día: tareas con la etiqueta #someday")
+        case .priority: tr("Prioritarias: tareas abiertas con prioridad, de la más alta a la más baja")
+        case .inProgress: tr("En marcha: tareas marcadas [/]")
+        case .projects: tr("Por nota: todas las tareas abiertas, por carpetas y notas del vault")
+        case .logbook: tr("Registro: tareas completadas en los últimos 14 días y proyectos completados")
+        case .agents: tr("Agentes: tareas ligadas a una sesión de Claude Code o Cursor y, en el Mac, las sesiones que te están esperando")
         }
     }
 
@@ -173,10 +173,10 @@ extension SmartList {
             let first = tasks.filter { $0.isFirstHour && !($0.due.map { $0 < today } ?? false) && !isEvening($0) }
             let rest = tasks.filter { !($0.due.map { $0 < today } ?? false) && !isEvening($0) && !$0.isFirstHour }
             return [
-                TaskSection(id: "overdue", title: "Vencidas", tasks: overdue.sorted(by: Self.byPriorityThenDate)),
-                TaskSection(id: "firsthour", title: "A primera hora", tasks: first.sorted(by: Self.byPriorityThenDate)),
-                TaskSection(id: "today", title: first.isEmpty ? "" : "El resto del día", tasks: rest.sorted(by: Self.byPriorityThenDate)),
-                TaskSection(id: "evening", title: "Esta tarde", tasks: evening.sorted(by: Self.byPriorityThenDate)),
+                TaskSection(id: "overdue", title: tr("Vencidas"), tasks: overdue.sorted(by: Self.byPriorityThenDate)),
+                TaskSection(id: "firsthour", title: tr("A primera hora"), tasks: first.sorted(by: Self.byPriorityThenDate)),
+                TaskSection(id: "today", title: first.isEmpty ? "" : tr("El resto del día"), tasks: rest.sorted(by: Self.byPriorityThenDate)),
+                TaskSection(id: "evening", title: tr("Esta tarde"), tasks: evening.sorted(by: Self.byPriorityThenDate)),
             ].filter { !$0.tasks.isEmpty }
         case .upcoming:
             let groups = Dictionary(grouping: tasks) { [$0.whenDate, $0.due].compactMap { $0 }.min() ?? "" }

@@ -30,15 +30,15 @@ struct DailyBlock: Codable, Identifiable, Hashable {
     /// «14 mar», «14 mar 2025» if from another year; «hasta el 18 dic 2025» if nothing more is known.
     var addedLabel: String? {
         guard let d = addedDate else { return nil }
-        return (addedBefore == true ? "hasta el " : "") + BlockDate.day(d)
+        return (addedBefore == true ? tr("hasta el ") : "") + BlockDate.day(d)
     }
 
     /// The full date, with the time and what was added later.
     var addedDetail: String? {
         guard let d = addedDate else { return nil }
-        var s = posted == true ? "Publicado el \(BlockDate.day(d))"
-            : addedBefore == true ? "Escrito el \(BlockDate.day(d)) o antes" : "Escrito el \(BlockDate.full(d))"
-        if let g = grown { s += " · ampliado el \(BlockDate.full(Date(timeIntervalSince1970: TimeInterval(g))))" }
+        var s = posted == true ? tr("Publicado el \(BlockDate.day(d))")
+            : addedBefore == true ? tr("Escrito el \(BlockDate.day(d)) o antes") : tr("Escrito el \(BlockDate.full(d))")
+        if let g = grown { s += tr(" · ampliado el \(BlockDate.full(Date(timeIntervalSince1970: TimeInterval(g))))") }
         return s
     }
 
@@ -56,7 +56,7 @@ struct BlockDigest: Codable, Hashable {
 }
 
 enum BlockDate {
-    private static let locale = Locale(identifier: "es_ES")
+    private static let locale = AppLanguage.locale
 
     static func day(_ d: Date) -> String {
         let sameYear = Calendar.current.isDate(d, equalTo: Date(), toGranularity: .year)
@@ -125,12 +125,12 @@ enum BlockTarget: Codable, Hashable {
         case let .note(path, place, heading):
             let name = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
             switch place {
-            case "start": return "«\(name)», al principio"
+            case "start": return tr("«\(name)», al principio")
             case "heading": return "«\(name)» › \(heading ?? "")"
-            default: return "«\(name)», al final"
+            default: return tr("«\(name)», al final")
             }
         case let .folder(path):
-            return "Nota nueva en 📁 \(path.isEmpty ? "la raíz" : path)"
+            return tr("Nota nueva en 📁 \(path.isEmpty ? tr("la raíz") : path)")
         }
     }
 }

@@ -8,11 +8,11 @@ enum SnoozeOption: CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .tomorrow: "Mañana"
-        case .weekend: "Este fin de semana"
-        case .nextWeek: "La semana que viene"
-        case .twoWeeks: "En 2 semanas"
-        case .month: "En 1 mes"
+        case .tomorrow: tr("Mañana")
+        case .weekend: tr("Este fin de semana")
+        case .nextWeek: tr("La semana que viene")
+        case .twoWeeks: tr("En 2 semanas")
+        case .month: tr("En 1 mes")
         }
     }
 
@@ -165,7 +165,7 @@ struct SnoozeSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Más usadas").textRole(.meta).fontWeight(.semibold).foregroundStyle(.secondary)
             ForEach(Array(frequent.enumerated()), id: \.offset) { i, f in
-                row(SnoozeOption.allCases.count + i + 1, f.days == 1 ? "En 1 día" : "En \(f.days) días",
+                row(SnoozeOption.allCases.count + i + 1, f.days == 1 ? tr("En 1 día") : tr("En \(f.days) días"),
                     Day.offset(f.days), count: f.count)
             }
         }
@@ -215,7 +215,7 @@ struct MonthGrid: View {
     private var cal: Calendar { var c = Calendar(identifier: .gregorian); c.firstWeekday = 2; return c }
 
     private var title: String {
-        let es = Locale(identifier: "es_ES")
+        let es = AppLanguage.locale
         return month.formatted(.dateTime.month(.wide).locale(es)).capitalized + " " + month.formatted(.dateTime.year().locale(es))
     }
 

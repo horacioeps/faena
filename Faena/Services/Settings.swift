@@ -104,9 +104,9 @@ enum AppSettings {
 
     /// What's missing to connect, in words; `nil` if everything is there.
     static var missingConfiguration: String? {
-        if URL(string: serverURL)?.host == nil { return "La dirección del servidor no es válida: «\(serverURL)»." }
-        if lastKeychainStatus != errSecSuccess { return "No se pudo guardar el token en el Llavero (error \(lastKeychainStatus))." }
-        if token.isEmpty { return "Falta el token." }
+        if URL(string: serverURL)?.host == nil { return tr("La dirección del servidor no es válida: «\(serverURL)».") }
+        if lastKeychainStatus != errSecSuccess { return tr("No se pudo guardar el token en el Llavero (error \(lastKeychainStatus)).") }
+        if token.isEmpty { return tr("Falta el token.") }
         return nil
     }
 

@@ -171,18 +171,18 @@ enum SortKey: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .auto: "Automático"
-        case .start: "🛫 Inicio"
-        case .created: "➕ Tarea creada"
+        case .auto: tr("Automático")
+        case .start: tr("🛫 Inicio")
+        case .created: tr("➕ Tarea creada")
         case .due: "📅 Vence"
-        case .scheduled: "⏳ Programada"
-        case .priority: "Prioridad"
-        case .el: "Eliminación (EL)"
-        case .noteCreated: "📄 Nota creada"
-        case .note: "Nota"
+        case .scheduled: tr("⏳ Programada")
+        case .priority: tr("Prioridad")
+        case .el: tr("Eliminación (EL)")
+        case .noteCreated: tr("📄 Nota creada")
+        case .note: tr("Nota")
         case .title: "A–Z"
-        case .done: "✅ Completada"
-        case .cancelled: "❌ Cancelada"
+        case .done: tr("✅ Completada")
+        case .cancelled: tr("❌ Cancelada")
         }
     }
 
@@ -218,27 +218,27 @@ enum SortKey: String, CaseIterable, Identifiable {
     /// Name without emoji («Fecha de creación»).
     var plainLabel: String {
         switch self {
-        case .start: "Fecha de inicio"
-        case .created: "Fecha de creación"
-        case .noteCreated: "Fecha de creación de la nota"
-        case .due: "Fecha límite"
-        case .scheduled: "Fecha programada"
-        case .done: "Fecha de completada"
-        case .cancelled: "Fecha de cancelada"
-        case .priority: "Prioridad"
-        case .el: "Eliminación"
-        case .note: "Nota"
-        case .title: "Título"
-        case .auto: "Automático"
+        case .start: tr("Fecha de inicio")
+        case .created: tr("Fecha de creación")
+        case .noteCreated: tr("Fecha de creación de la nota")
+        case .due: tr("Fecha límite")
+        case .scheduled: tr("Fecha programada")
+        case .done: tr("Fecha de completada")
+        case .cancelled: tr("Fecha de cancelada")
+        case .priority: tr("Prioridad")
+        case .el: tr("Eliminación")
+        case .note: tr("Nota")
+        case .title: tr("Título")
+        case .auto: tr("Automático")
         }
     }
 
     /// What each direction means for this criterion.
     func directionLabel(ascending: Bool) -> String {
         switch self {
-        case .start, .created, .noteCreated, .due, .scheduled, .done, .cancelled: ascending ? "Más antiguas primero" : "Más recientes primero"
-        case .priority: ascending ? "Prioridad más alta primero" : "Prioridad más baja primero"
-        case .el: ascending ? "EL más bajo primero" : "EL más alto primero"
+        case .start, .created, .noteCreated, .due, .scheduled, .done, .cancelled: ascending ? tr("Más antiguas primero") : tr("Más recientes primero")
+        case .priority: ascending ? tr("Prioridad más alta primero") : tr("Prioridad más baja primero")
+        case .el: ascending ? tr("EL más bajo primero") : tr("EL más alto primero")
         case .note, .title: ascending ? "A → Z" : "Z → A"
         case .auto: ""
         }

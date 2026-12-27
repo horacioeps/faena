@@ -189,21 +189,21 @@ final class TaskStore {
             switch u.code {
             case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff, .callIsActive:
                 return .noInternet
-            case .timedOut: return .server(title: "Servidor caído", detail: "No contesta")
-            case .cannotFindHost, .dnsLookupFailed: return .server(title: "Servidor caído", detail: "No se encuentra la dirección")
-            case .cannotConnectToHost: return .server(title: "Servidor caído", detail: "No acepta conexiones")
+            case .timedOut: return .server(title: tr("Servidor caído"), detail: tr("No contesta"))
+            case .cannotFindHost, .dnsLookupFailed: return .server(title: tr("Servidor caído"), detail: tr("No se encuentra la dirección"))
+            case .cannotConnectToHost: return .server(title: tr("Servidor caído"), detail: tr("No acepta conexiones"))
             case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
                  .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot:
-                return .server(title: "Problema con el servidor", detail: "Certificado no válido")
-            default: return .server(title: "Servidor caído", detail: u.localizedDescription)
+                return .server(title: tr("Problema con el servidor"), detail: tr("Certificado no válido"))
+            default: return .server(title: tr("Servidor caído"), detail: u.localizedDescription)
             }
         }
         if let a = error as? APIError {
-            if a.status == 401 { return .server(title: "Problema con el servidor", detail: "No acepta el token (Ajustes)") }
-            if a.status >= 500 { return .server(title: "Servidor caído", detail: "Error \(a.status)") }
-            return .server(title: "Problema con el servidor", detail: a.message)
+            if a.status == 401 { return .server(title: tr("Problema con el servidor"), detail: tr("No acepta el token (Ajustes)")) }
+            if a.status >= 500 { return .server(title: tr("Servidor caído"), detail: tr("Error \(a.status)")) }
+            return .server(title: tr("Problema con el servidor"), detail: a.message)
         }
-        return .server(title: "Servidor caído", detail: error.localizedDescription)
+        return .server(title: tr("Servidor caído"), detail: error.localizedDescription)
     }
 
     private func noteFailure(_ error: Error) {
@@ -333,10 +333,10 @@ final class TaskStore {
             Task { await scoreNewTasks() }
             Task { await classifyToday(); await processBlocks(); await subdivide() }
             if !diaryLoaded { Task { await loadDiary(silent: true) } }   // for the sidebar count
-            if message?.hasPrefix("Sin conexión") == true { message = nil }
+            if message?.hasPrefix(tr("Sin conexión")) == true { message = nil }
             if link != .ok { link = .ok }
         } catch {
-            message = "Sin conexión con el servidor: \(error.localizedDescription)"
+            message = tr("Sin conexión con el servidor: \(error.localizedDescription)")
             noteFailure(error)
         }
     }
@@ -356,7 +356,7 @@ final class TaskStore {
 
     func toggleComplete(_ t: TaskItem) {
         if t.isOpen && t.isRecurring {
-            message = "«\(t.title)» se repite: complétala en Obsidian para que cree la siguiente."
+            message = tr("«\(t.title)» se repite: complétala en Obsidian para que cree la siguiente.")
             return
         }
         let newStatus = t.isOpen ? "x" : " "
@@ -430,7 +430,7 @@ final class TaskStore {
             etag = nil
             await refresh(silent: true)
         } catch {
-            message = "No se pudo mover: \(error.localizedDescription)"
+            message = tr("No se pudo mover: \(error.localizedDescription)")
             await refresh(silent: true)
         }
     }
@@ -445,14 +445,14 @@ final class TaskStore {
                 let r = try await api.bulk(open, TaskChanges(status: "x"))
                 failed = r.errors.count
             } catch {
-                message = "No se pudo completar el proyecto: \(error.localizedDescription)"
+                message = tr("No se pudo completar el proyecto: \(error.localizedDescription)")
                 return
             }
         }
         var n = node
         n.completed = today
         await saveStructure(structure.replacing(node.key, with: n))
-        if failed > 0 { message = "\(failed) tareas no se pudieron completar (por ejemplo, repeticiones que Faena no sabe calcular)." }
+        if failed > 0 { message = tr("\(failed) tareas no se pudieron completar (por ejemplo, repeticiones que Faena no sabe calcular).") }
         etag = nil
         await refresh(silent: true)
     }
@@ -500,7 +500,7 @@ final class TaskStore {
             saveCache()
             return true
         } catch {
-            message = "No se pudo crear: \(error.localizedDescription)"
+            message = tr("No se pudo crear: \(error.localizedDescription)")
             return false
         }
     }
@@ -522,7 +522,7 @@ final class TaskStore {
         } catch {
             enqueue(original, changes)
             noteFailure(error)
-            message = "Sin conexión: el cambio se enviará al volver la red."
+            message = tr("Sin conexión: el cambio se enviará al volver la red.")
         }
     }
 
@@ -553,13 +553,13 @@ final class TaskStore {
             trashItems.insert(entry, at: 0)
             etag = nil
             saveCache()
-            toast = "Borrada de «\(current.note)». Se recupera en Tarea → Papelera."
+            toast = tr("Borrada de «\(current.note)». Se recupera en Tarea → Papelera.")
             refreshSoon()
         } catch let e as APIError where e.isPermanent {
-            message = "No se pudo borrar: \(e.message)"
+            message = tr("No se pudo borrar: \(e.message)")
             await refresh()
         } catch {
-            message = "No se pudo borrar: no hay conexión con el servidor. Borrar necesita conexión."
+            message = tr("No se pudo borrar: no hay conexión con el servidor. Borrar necesita conexión.")
         }
     }
 
@@ -567,7 +567,7 @@ final class TaskStore {
         guard let api = APIClient.fromSettings() else { return }
         trashLoading = true
         defer { trashLoading = false }
-        do { trashItems = try await api.trash() } catch { message = "No se pudo leer la papelera: \(error.localizedDescription)" }
+        do { trashItems = try await api.trash() } catch { message = tr("No se pudo leer la papelera: \(error.localizedDescription)") }
     }
 
     func restore(_ entry: TrashEntry) async {
@@ -575,12 +575,12 @@ final class TaskStore {
         do {
             let t = try await api.restore(entry)
             trashItems.removeAll { $0.id == entry.id }
-            toast = "Restaurada en «\(t?.note ?? entry.note)»."
+            toast = tr("Restaurada en «\(t?.note ?? entry.note)».")
             if t == nil { await loadDaily(); if diaryLoaded { await loadDiary() }; if bookmarksLoaded { await loadBookmarks() } }
             etag = nil
             await refresh(silent: true)
         } catch {
-            message = "No se pudo restaurar: \(error.localizedDescription)"
+            message = tr("No se pudo restaurar: \(error.localizedDescription)")
             await loadTrash()
         }
     }
@@ -634,7 +634,7 @@ final class TaskStore {
             return true
         } catch {
             structure = old
-            message = "No se pudieron guardar las áreas y proyectos: \(error.localizedDescription)"
+            message = tr("No se pudieron guardar las áreas y proyectos: \(error.localizedDescription)")
             if let s = try? await api.structure() { structure = s.indexed() }
             return false
         }
@@ -659,7 +659,7 @@ final class TaskStore {
             dailyNotes = r.notes
             snoozedDaily = r.snoozed ?? []
             dailyLoaded = true
-        } catch { if !silent { message = "No se pudieron leer las notas diarias: \(error.localizedDescription)" } }
+        } catch { if !silent { message = tr("No se pudieron leer las notas diarias: \(error.localizedDescription)") } }
     }
 
     // X and LinkedIn bookmarks: notes in the Marcadores/ folder (filled by marcadores/marcadores.py on the Mac).
@@ -717,7 +717,7 @@ final class TaskStore {
             return id
         } catch {
             summaries[id] = old
-            message = "No se pudo quitar el resumen: \(error.localizedDescription)"
+            message = tr("No se pudo quitar el resumen: \(error.localizedDescription)")
             return nil
         }
     }
@@ -729,7 +729,7 @@ final class TaskStore {
             try await api.removeSummary(id: id, restore: true)
             await loadSummaries()
         } catch {
-            message = "No se pudo volver a poner el resumen: \(error.localizedDescription)"
+            message = tr("No se pudo volver a poner el resumen: \(error.localizedDescription)")
         }
     }
 
@@ -741,7 +741,7 @@ final class TaskStore {
             notifications = try await api.notifications()
             Task { await subdivideNotifications() }
         } catch {
-            message = "No se pudieron leer las notificaciones: \(error.localizedDescription)"
+            message = tr("No se pudieron leer las notificaciones: \(error.localizedDescription)")
         }
     }
 
@@ -760,11 +760,11 @@ final class TaskStore {
         do {
             let r = try await api.resolveNotification(n.id, tasks: chosen.map { n.taskText($0.text, hour: $0.hour) }, notes: chosen.map(\.context))
             notifications.removeAll { $0.id == n.id }
-            toast = r.done.made == 0 ? "\(n.dayLabel): descartado entero"
-                : "\(r.done.made) \(r.done.made == 1 ? "tarea creada" : "tareas creadas") al principio de «Investigación diaria» · \(r.done.dropped) descartadas"
+            toast = r.done.made == 0 ? tr("\(n.dayLabel): descartado entero")
+                : tr("\(r.done.made) \(r.done.made == 1 ? tr("tarea creada") : tr("tareas creadas")) al principio de «Investigación diaria» · \(r.done.dropped) descartadas")
             if r.done.made > 0 { etag = nil; await refresh(silent: true) }
         } catch {
-            message = "No se pudo guardar: \(error.localizedDescription)"
+            message = tr("No se pudo guardar: \(error.localizedDescription)")
         }
     }
 
@@ -794,7 +794,7 @@ final class TaskStore {
             snoozedDiary = r.snoozed ?? []
             diaryDonePath = r.done
             diaryLoaded = true
-        } catch { if !silent { message = "No se pudo leer «Investigación diaria»: \(error.localizedDescription)" } }
+        } catch { if !silent { message = tr("No se pudo leer «Investigación diaria»: \(error.localizedDescription)") } }
     }
 
     func loadBookmarks(silent: Bool = false) async {
@@ -806,7 +806,7 @@ final class TaskStore {
             bookmarkNotes = r.notes
             snoozedBookmarks = r.snoozed ?? []
             bookmarksLoaded = true
-        } catch { if !silent { message = "No se pudieron leer los marcadores: \(error.localizedDescription)" } }
+        } catch { if !silent { message = tr("No se pudieron leer los marcadores: \(error.localizedDescription)") } }
     }
 
     /// Postponed blocks, EL score and topic groups.
@@ -826,7 +826,7 @@ final class TaskStore {
 
     func unsnooze(_ s: SnoozedBlock, in source: BlockSource) async {
         guard let api = APIClient.fromSettings() else { return }
-        do { try await api.unsnooze(s.id) } catch { message = "No se pudo sacar de pospuestos: \(error.localizedDescription)" }
+        do { try await api.unsnooze(s.id) } catch { message = tr("No se pudo sacar de pospuestos: \(error.localizedDescription)") }
         await load(source)
     }
 
@@ -1077,7 +1077,7 @@ final class TaskStore {
         #endif
     }
 
-    /// Recorder (Mac): groups of more than 10 proposed tasks, without subgroups from its script, get split.
+    /// Notices (Mac): groups of more than 10 proposed tasks, without subgroups from its script, get split.
     private func subdivideNotifications() async {
         #if os(macOS)
         guard Bundle.main.bundleIdentifier != nil, UserDefaults.standard.object(forKey: "tareas.clasesAuto") as? Bool ?? AppSettings.aiByDefault,
@@ -1201,7 +1201,7 @@ final class TaskStore {
                 for (t, a) in items { taskAdvice[adviceKey(t)] = a.isEmpty ? nil : a }
                 saveAdvice()
             })
-        } catch { message = "No se pudo analizar: \(error.localizedDescription)" }
+        } catch { message = tr("No se pudo analizar: \(error.localizedDescription)") }
     }
 
     /// Urgency, resources and delegation go in the task's notes, one line each.
@@ -1220,9 +1220,9 @@ final class TaskStore {
         if a.firstHour == true { add.append(TaskItem.firstHourTag) }
         if !add.isEmpty { c.tags = .init(add: add) }
         var lines: [String] = []
-        if let u = a.urgency { lines.append("Urgencia: \(u)") }
-        if let r = a.resources { lines.append("Recursos: \(r)") }
-        if let d = a.delegate { lines.append("Delegar en: \(d)") }
+        if let u = a.urgency { lines.append(tr("Urgencia: \(u)")) }
+        if let r = a.resources { lines.append(tr("Recursos: \(r)")) }
+        if let d = a.delegate { lines.append(tr("Delegar en: \(d)")) }
         if !lines.isEmpty { c.notes = notesAdding(t, lines) }
         apply(t, c)
     }
@@ -1252,7 +1252,7 @@ final class TaskStore {
                                                          done: logbook.map(\.title), ignored: history.filter(openTitles.contains),
                                                          today: today, hour: Calendar.current.component(.hour, from: Date()))
             d.set(Array((whatNowPicks.map(\.title) + history).prefix(30)), forKey: "whatNowHistory")
-        } catch { message = "No se pudo proponer: \(error.localizedDescription)" }
+        } catch { message = tr("No se pudo proponer: \(error.localizedDescription)") }
     }
 
     func dropPick(_ p: TaskPick) { whatNowPicks.removeAll { $0.id == p.id } }
@@ -1280,7 +1280,7 @@ final class TaskStore {
             somedayPicks = try await PickAdvisor.someday(items(in: .someday, filtered: false), context: ctx, today: today)
             if let data = try? JSONEncoder().encode(somedayPicks) { d.set(data, forKey: "somedayPicks") }
             d.set(Date().timeIntervalSince1970, forKey: "somedayReviewedAt")
-        } catch { if force { message = "No se pudo repasar Algún día: \(error.localizedDescription)" } }
+        } catch { if force { message = tr("No se pudo repasar Algún día: \(error.localizedDescription)") } }
     }
 
     func notes(_ s: BlockSource) -> [DailyNote] {
@@ -1318,17 +1318,17 @@ final class TaskStore {
         do {
             let r = try await api.blockOp(b, op: op, extra: extra)
             switch op {
-            case "task": toast = r.dest == nil ? "Ahora es una tarea en «\(b.note)»." : "Ahora es una tarea. La tienes arriba, en «Ya son tareas», y en Hoy."
-            case "delete": toast = "Bloque borrado. Se recupera en Tarea → Papelera."
-            case "snooze": toast = "Pospuesto hasta \(Day.label(extra["until"] as? String ?? ""))."
-            case "move": toast = "Movido a «\(((r.dest ?? "") as NSString).lastPathComponent.replacingOccurrences(of: ".md", with: ""))»."
+            case "task": toast = r.dest == nil ? tr("Ahora es una tarea en «\(b.note)».") : tr("Ahora es una tarea. La tienes arriba, en «Ya son tareas», y en Hoy.")
+            case "delete": toast = tr("Bloque borrado. Se recupera en Tarea → Papelera.")
+            case "snooze": toast = tr("Pospuesto hasta \(Day.label(extra["until"] as? String ?? "")).")
+            case "move": toast = tr("Movido a «\(((r.dest ?? "") as NSString).lastPathComponent.replacingOccurrences(of: ".md", with: ""))».")
             default: break
             }
             await reload(after: b)
             if op == "task" { etag = nil; await refresh(silent: true) }
             return r
         } catch {
-            message = "No se pudo cambiar el bloque: \(error.localizedDescription)"
+            message = tr("No se pudo cambiar el bloque: \(error.localizedDescription)")
             await reload(after: b)
             return nil
         }
@@ -1476,7 +1476,7 @@ final class TaskStore {
             do {
                 _ = try await api.update(p.task, changesJSON: p.changes.json)
             } catch let e as APIError where e.isPermanent {
-                message = "Un cambio pendiente no se pudo aplicar: \(e.message)"
+                message = tr("Un cambio pendiente no se pudo aplicar: \(e.message)")
             } catch {
                 left.append(p)
             }

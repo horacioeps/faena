@@ -20,9 +20,9 @@ struct WhatNowView: View {
             .listRowSeparator(.hidden)
 
             VStack(alignment: .leading, spacing: 10) {
-                choice("Energía", $energy, ["baja", "media", "alta"])
-                choice("Tiempo", $time, ["15 min", "1 hora", "2 horas o más"])
-                choice("Dónde", $place, ["despacho", "casa", "fuera"])
+                choice(tr("Energía"), $energy, ["baja", "media", "alta"])
+                choice(tr("Tiempo"), $time, ["15 min", "1 hora", "2 horas o más"])
+                choice(tr("Dónde"), $place, ["despacho", "casa", "fuera"])
                 TextField("Algo más (opcional): «tengo la cabeza en la reunión de las 12»", text: $note, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .textRole(.title)
@@ -57,7 +57,7 @@ struct WhatNowView: View {
 
     private func choice(_ title: String, _ value: Binding<String>, _ options: [String]) -> some View {
         Picker(title, selection: value) {
-            ForEach(options, id: \.self) { Text($0).tag($0) }
+            ForEach(options, id: \.self) { Text(trName($0)).tag($0) }
         }
         .pickerStyle(.segmented)
         .textRole(.meta)
@@ -115,19 +115,19 @@ struct ReviewView: View {
             FoldButtons(tree: foldTree) { folded = folded.subtracting($0.open).union($0.close) }
                 .listRowSeparator(.hidden)
 
-            section("Toca revisar", store.reviewDue, empty: "Ningún proyecto pide revisión hoy. Pon una fecha con clic derecho en un proyecto → Revisar.") { n in
+            section(tr("Toca revisar"), store.reviewDue, empty: tr("Ningún proyecto pide revisión hoy. Pon una fecha con clic derecho en un proyecto → Revisar.")) { n in
                 Text("Tocaba \(Day.label(n.review ?? ""))").textRole(.meta).foregroundStyle(Theme.red)
-                reviewMenu(n, title: "Revisado, volver…")
+                reviewMenu(n, title: tr("Revisado, volver…"))
                 pauseButton(n)
             }
-            section("Ocultos hasta su revisión", scheduled, empty: nil) { n in
+            section(tr("Ocultos hasta su revisión"), scheduled, empty: nil) { n in
                 Text(Day.label(n.review ?? "")).textRole(.meta).foregroundStyle(.secondary)
                 Button("Que vuelva ya") { Task { await store.setReview(n, nil) } }
                 pauseButton(n)
             }
-            section("En revisión (parados)", paused, empty: nil) { n in
+            section(tr("En revisión (parados)"), paused, empty: nil) { n in
                 Button("Relanzar") { Task { await store.setPaused(n, false) } }
-                reviewMenu(n, title: "Revisar…")
+                reviewMenu(n, title: tr("Revisar…"))
             }
 
             Section {
@@ -185,12 +185,12 @@ struct ReviewView: View {
         .task { await store.reviewSomeday(force: false) }
     }
 
-    private static let somedayTitle = "Algún día: qué traer a la actualidad"
+    private static let somedayTitle = tr("Algún día: qué traer a la actualidad")
 
     private var foldTree: FoldTree {
-        var titles = ["Toca revisar"]
-        if !scheduled.isEmpty { titles.append("Ocultos hasta su revisión") }
-        if !paused.isEmpty { titles.append("En revisión (parados)") }
+        var titles = [tr("Toca revisar")]
+        if !scheduled.isEmpty { titles.append(tr("Ocultos hasta su revisión")) }
+        if !paused.isEmpty { titles.append(tr("En revisión (parados)")) }
         return FoldTree(nodes: (titles + [Self.somedayTitle]).map { FoldNode(id: $0) }) { !folded.contains($0) }
     }
 
@@ -251,7 +251,7 @@ struct ReviewMenuItems: View {
     @Environment(TaskStore.self) private var store
 
     var body: some View {
-        ForEach([("En 1 semana", 7), ("En 2 semanas", 14), ("En 1 mes", 30), ("En 3 meses", 90)], id: \.1) { label, days in
+        ForEach([(tr("En 1 semana"), 7), (tr("En 2 semanas"), 14), (tr("En 1 mes"), 30), (tr("En 3 meses"), 90)], id: \.1) { label, days in
             Button("\(label) · \(Day.label(Day.offset(days)))") { Task { await store.setReview(node, Day.offset(days)) } }
         }
         if node.review != nil {
@@ -294,14 +294,14 @@ struct TaskAdviceBox: View {
         VStack(alignment: .leading, spacing: 5) {
             if let a = store.advice(task) {
                 FlowLayout(spacing: 5) {
-                    if let p = a.priority { chip("Prioridad: \(p.label)", TaskAdvice(priority: p, why: "")) { $0.priority = nil } }
-                    if let d = a.start { chip("Inicio: \(Day.label(d))", TaskAdvice(start: d, why: "")) { $0.start = nil } }
-                    if let d = a.due { chip("Límite: \(Day.label(d))", TaskAdvice(due: d, why: "")) { $0.due = nil } }
-                    if let u = a.urgency { chip("Urgencia: \(u)", TaskAdvice(urgency: u, why: "")) { $0.urgency = nil } }
-                    if let r = a.resources { chip("Recursos: \(r)", TaskAdvice(resources: r, why: "")) { $0.resources = nil } }
-                    if let d = a.delegate { chip("Delegar en \(d)", TaskAdvice(delegate: d, why: "")) { $0.delegate = nil } }
-                    if a.parallel == true { chip("En paralelo", TaskAdvice(parallel: true, why: "")) { $0.parallel = nil } }
-                    if a.firstHour == true { chip("A primera hora", TaskAdvice(firstHour: true, why: "")) { $0.firstHour = nil } }
+                    if let p = a.priority { chip(tr("Prioridad: \(p.label)"), TaskAdvice(priority: p, why: "")) { $0.priority = nil } }
+                    if let d = a.start { chip(tr("Inicio: \(Day.label(d))"), TaskAdvice(start: d, why: "")) { $0.start = nil } }
+                    if let d = a.due { chip(tr("Límite: \(Day.label(d))"), TaskAdvice(due: d, why: "")) { $0.due = nil } }
+                    if let u = a.urgency { chip(tr("Urgencia: \(u)"), TaskAdvice(urgency: u, why: "")) { $0.urgency = nil } }
+                    if let r = a.resources { chip(tr("Recursos: \(r)"), TaskAdvice(resources: r, why: "")) { $0.resources = nil } }
+                    if let d = a.delegate { chip(tr("Delegar en \(d)"), TaskAdvice(delegate: d, why: "")) { $0.delegate = nil } }
+                    if a.parallel == true { chip(tr("En paralelo"), TaskAdvice(parallel: true, why: "")) { $0.parallel = nil } }
+                    if a.firstHour == true { chip(tr("A primera hora"), TaskAdvice(firstHour: true, why: "")) { $0.firstHour = nil } }
                 }
                 HStack(spacing: 12) {
                     if !a.why.isEmpty { Text(a.why).foregroundStyle(.secondary) }
@@ -420,7 +420,7 @@ struct SelectionBar: View {
             Button("Analizar", systemImage: "sparkles") {
                 let list = tasks
                 clear()
-                Task { await store.advise(list); store.toast = "Propuestas listas: abre cada tarea para verlas." }
+                Task { await store.advise(list); store.toast = tr("Propuestas listas: abre cada tarea para verlas.") }
             }
         }
         .lineLimit(1)

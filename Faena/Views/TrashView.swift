@@ -21,7 +21,7 @@ struct TrashView: View {
                     Image(systemName: "trash").foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(e.title).textRole(.title).lineLimit(2)
-                        Text("\(e.note) · línea \(e.line) · \(e.when)" + (e.lines.count > 1 ? " · \(e.lines.count) líneas" : ""))
+                        Text(tr("\(e.note) · línea \(e.line) · \(e.when)") + (e.lines.count > 1 ? tr(" · \(e.lines.count) líneas") : ""))
                             .textRole(.meta).foregroundStyle(.secondary).lineLimit(1)
                     }
                     .help(e.lines.joined(separator: "\n"))

@@ -31,7 +31,7 @@ enum Eliminator {
 
     static func help(_ t: TaskItem) -> String {
         guard let el = t.el else { return "" }
-        var s = "Eliminator JR: \(el) % de probabilidad de que sobre"
+        var s = tr("Eliminator JR: \(el) % de probabilidad de que sobre")
         if let r = t.elReason { s += ". Motivo: \(r)" }
         return s
     }
@@ -75,18 +75,18 @@ enum ELBand: String, CaseIterable, Identifiable {
         case .b60: "60–79"
         case .b35: "35–59"
         case .low: "<35"
-        case .none: "Sin EL"
+        case .none: tr("Sin EL")
         }
     }
 
     var help: String {
         switch self {
-        case .b90: "Ver solo las tareas con un score de eliminación del 90 % o más (casi seguro que sobran)"
-        case .b80: "Ver solo las tareas con score de eliminación entre 80 y 89 %"
-        case .b60: "Ver solo las tareas con score de eliminación entre 60 y 79 %"
-        case .b35: "Ver solo las tareas con score de eliminación entre 35 y 59 % (dudosas)"
-        case .low: "Ver solo las tareas con score de eliminación por debajo del 35 % (se quedan)"
-        case .none: "Ver solo las tareas sin score de eliminación (por ejemplo, las nuevas)"
+        case .b90: tr("Ver solo las tareas con un score de eliminación del 90 % o más (casi seguro que sobran)")
+        case .b80: tr("Ver solo las tareas con score de eliminación entre 80 y 89 %")
+        case .b60: tr("Ver solo las tareas con score de eliminación entre 60 y 79 %")
+        case .b35: tr("Ver solo las tareas con score de eliminación entre 35 y 59 % (dudosas)")
+        case .low: tr("Ver solo las tareas con score de eliminación por debajo del 35 % (se quedan)")
+        case .none: tr("Ver solo las tareas sin score de eliminación (por ejemplo, las nuevas)")
         }
     }
 

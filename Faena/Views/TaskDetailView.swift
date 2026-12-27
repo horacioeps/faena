@@ -59,15 +59,15 @@ struct TaskDetailView: View {
                 }
 
                 Section("Fechas") {
-                    DateRow(title: "🛫 Inicio", value: t.start) { store.apply(t, TaskChanges(start: $0.map { .set($0) } ?? .clear)) }
-                    DateRow(title: "⏳ Programada", value: t.scheduled) { store.apply(t, TaskChanges(scheduled: $0.map { .set($0) } ?? .clear)) }
+                    DateRow(title: tr("🛫 Inicio"), value: t.start) { store.apply(t, TaskChanges(start: $0.map { .set($0) } ?? .clear)) }
+                    DateRow(title: tr("⏳ Programada"), value: t.scheduled) { store.apply(t, TaskChanges(scheduled: $0.map { .set($0) } ?? .clear)) }
                     DateRow(title: "📅 Vence", value: t.due) { store.apply(t, TaskChanges(due: $0.map { .set($0) } ?? .clear)) }
                     Toggle("⏰ Recordatorio", isOn: Binding(get: { t.reminder != nil }, set: { on in
                         store.apply(t, TaskChanges(reminder: on ? .set(Day.dateTimeString(Calendar.current.date(byAdding: .hour, value: 1, to: Date())!)) : .clear))
                     }))
                     if let r = t.reminder, let d = Day.dateTime(r) {
                         DatePicker("Avisar", selection: Binding(get: { d }, set: { store.apply(t, TaskChanges(reminder: .set(Day.dateTimeString($0)))) }))
-                            .environment(\.locale, Locale(identifier: "es_ES"))
+                            .environment(\.locale, AppLanguage.locale)
                     }
                     Picker("🔁 Repetir", selection: Binding(get: { t.recurrence ?? "" }, set: { v in
                         store.apply(t, TaskChanges(recurrence: v.isEmpty ? .clear : .set(v)))
@@ -233,7 +233,7 @@ private struct DateRow: View {
             DatePicker(selection: Binding(get: { d }, set: { onChange(Day.string($0)) }), displayedComponents: .date) {
                 Text(Day.label(value)).foregroundStyle(.secondary)
             }
-            .environment(\.locale, Locale(identifier: "es_ES"))
+            .environment(\.locale, AppLanguage.locale)
         }
     }
 }

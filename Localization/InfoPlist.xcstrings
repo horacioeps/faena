@@ -1,0 +1,40 @@
+{
+ "sourceLanguage": "es",
+ "strings": {
+  "NSCalendarsFullAccessUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Faena muestra los eventos de hoy arriba de la lista Hoy, como Things."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Faena shows today’s events at the top of the Today list, as Things does."
+     }
+    }
+   }
+  },
+  "NSCalendarsUsageDescription": {
+   "extractionState": "manual",
+   "localizations": {
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Faena muestra los eventos de hoy arriba de la lista Hoy, como Things."
+     }
+    },
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Faena shows today’s events at the top of the Today list, as Things does."
+     }
+    }
+   }
+  }
+ },
+ "version": "1.0"
+}

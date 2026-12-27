@@ -42,11 +42,11 @@ struct DailyNotesView: View {
         case note, newest, oldest, elLow, elHigh
         var label: String {
             switch self {
-            case .note: "Como en la nota"
-            case .newest: "Lo último que escribí, primero"
-            case .oldest: "Lo más antiguo, primero"
-            case .elLow: "EL más bajo primero (lo que se queda)"
-            case .elHigh: "EL más alto primero (para borrar)"
+            case .note: tr("Como en la nota")
+            case .newest: tr("Lo último que escribí, primero")
+            case .oldest: tr("Lo más antiguo, primero")
+            case .elLow: tr("EL más bajo primero (lo que se queda)")
+            case .elHigh: tr("EL más alto primero (para borrar)")
             }
         }
     }
@@ -133,7 +133,7 @@ struct DailyNotesView: View {
             }
 
             if total > 0 {
-                let bar = TodayTabBar(tab: tabBinding, tabs: tabs, what: name, busy: classifyingCount, listLabel: source == .bookmarks ? "Red" : nil)
+                let bar = TodayTabBar(tab: tabBinding, tabs: tabs, what: name, busy: classifyingCount, listLabel: source == .bookmarks ? tr("Red") : nil)
                 let fold = FoldButtons(tree: foldTree, apply: applyFold)
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: Gap.l) { bar; fold; Spacer(minLength: 0) }
@@ -222,7 +222,7 @@ struct DailyNotesView: View {
             return .handled
         }
         #endif
-        .confirmationDialog("¿Aplicar la primera propuesta de \(confirmApply.map { store.pendingSuggestions($0) } ?? 0) bloques\(isDaily ? " de este día" : "")?",
+        .confirmationDialog("¿Aplicar la primera propuesta de \(confirmApply.map { store.pendingSuggestions($0) } ?? 0) bloques\(isDaily ? tr(" de este día") : "")?",
                             isPresented: Binding(get: { confirmApply != nil }, set: { if !$0 { confirmApply = nil } })) {
             Button("Aplicar") { if let n = confirmApply { Task { await store.applyFirstSuggestions(n) } } }
             Button("Cancelar", role: .cancel) {}
@@ -251,7 +251,7 @@ struct DailyNotesView: View {
         tab == .list ? nil : tab.groups(notes.flatMap(\.blocks))
     }
 
-    private var restTitle: String { tab == .date ? "Sin fecha" : "Sin clasificar" }
+    private var restTitle: String { tab == .date ? tr("Sin fecha") : tr("Sin clasificar") }
 
     private func groupRows(_ groups: [AIGroup]) -> some View {
         let blocks = notes.flatMap(\.blocks)
@@ -349,7 +349,7 @@ struct DailyNotesView: View {
                     .rotationEffect(.degrees(isOpen ? 90 : 0))
                     .foregroundStyle(.secondary)
                     .frame(width: 12)
-                Text(g.title)
+                Text(trName(g.title))
                     .textRole(depth == 0 ? .header : .title, weight: depth == 2 ? .medium : .semibold)
                     .foregroundStyle(.primary)
                 Text("\(count)").textRole(.meta).foregroundStyle(.secondary).monospacedDigit()
@@ -496,7 +496,7 @@ struct DailyNotesView: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("La IA propone qué hacer con los bloques \(isDaily ? "de este día" : "de esta lista") (tarea, a qué nota o carpeta, borrar). Nada cambia hasta que haces clic en una propuesta")
+            .help("La IA propone qué hacer con los bloques \(isDaily ? tr("de este día") : tr("de esta lista")) (tarea, a qué nota o carpeta, borrar). Nada cambia hasta que haces clic en una propuesta")
         }
     }
 
@@ -512,7 +512,7 @@ struct DailyNotesView: View {
                             .rotationEffect(.degrees(isOpen ? 90 : 0))
                             .foregroundStyle(.secondary)
                             .frame(width: 12)
-                        Text(isDaily ? Day.label(note.date) : isDiary ? "Por procesar" : note.date).textRole(.header).foregroundStyle(Theme.blue)
+                        Text(isDaily ? Day.label(note.date) : isDiary ? tr("Por procesar") : note.date).textRole(.header).foregroundStyle(Theme.blue)
                         Text(note.blocks.count < total ? "\(note.blocks.count) de \(total)" : "\(total)")
                             .textRole(.meta).foregroundStyle(.secondary).monospacedDigit()
                             .lineLimit(1).fixedSize()
@@ -520,7 +520,7 @@ struct DailyNotesView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("\(isDaily ? "Nota diaria" : isDiary ? "Nota" : "Marcadores de") \(note.date). Clic: \(isOpen ? "plegar" : "desplegar")")
+                .help("\(isDaily ? tr("Nota diaria") : isDiary ? tr("Nota") : tr("Marcadores de")) \(note.date). Clic: \(isOpen ? tr("plegar") : tr("desplegar"))")
                 Spacer()
                 if !note.blocks.isEmpty { daySuggest(note) }
                 Button { openURL(ObsidianLink.url(file: note.path)) } label: { Image(systemName: "arrow.up.forward.app") }
@@ -535,7 +535,7 @@ struct DailyNotesView: View {
     private var isDaily: Bool { source == .daily }
     private var isDiary: Bool { source == .diary }
     private var name: String {
-        switch source { case .daily: "Notas diarias"; case .diary: "Investigación diaria"; case .bookmarks: "Marcadores" }
+        switch source { case .daily: tr("Notas diarias"); case .diary: tr("Investigación diaria"); case .bookmarks: tr("Marcadores") }
     }
     private var icon: String {
         switch source { case .daily: "note.text"; case .diary: "tray.full"; case .bookmarks: "bookmark" }
@@ -563,7 +563,7 @@ struct BlockELPill: View {
             .padding(.vertical, 1)
             .background(Capsule().fill(Eliminator.color(el).opacity(0.12)))
             .fixedSize()
-            .help("Eliminator: \(el) % de probabilidad de que sobre" + (why.map { ". Motivo: \($0)" } ?? ""))
+            .help(tr("Eliminator: \(el) % de probabilidad de que sobre") + (why.map { tr(". Motivo: \($0)") } ?? ""))
     }
 }
 
@@ -671,32 +671,32 @@ struct BlockActions: View {
     var body: some View {
         layout {
             Button { Task { await store.blockOp(block, op: "task") } } label: {
-                label("Tarea", "checklist")
+                label(tr("Tarea"), "checklist")
             }
             .help("Convertir en tarea: la primera línea es la tarea y el resto, sus notas")
             Menu { MoveMenuItems(block: block, more: move) } label: {
-                label("Mover", "folder")
+                label(tr("Mover"), "folder")
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
             .help("Llevar el bloque a otra nota (al principio, al final o bajo un encabezado) o a una nota nueva en una carpeta")
             Menu { SnoozeMenuItems { d in Task { await store.snooze(block, until: d) } } } label: {
-                label("Posponer", "clock")
+                label(tr("Posponer"), "clock")
             }
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
             .help("Ocultar el bloque hasta una fecha, como posponer un correo. La nota no cambia")
             Button { Task { await store.blockOp(block, op: "delete") } } label: {
-                label("Borrar", "trash")
+                label(tr("Borrar"), "trash")
             }
             .help("Borrar el bloque de la nota (se recupera en Tarea → Papelera)")
             if store.suggestingIDs.contains(block.id) {
                 ProgressView().controlSize(.small)
             } else {
                 Button { Task { await store.suggest([block]) } } label: {
-                    label("Proponer", "sparkles")
+                    label(tr("Proponer"), "sparkles")
                 }
                 .help("La IA propone qué hacer con este bloque. Nada cambia hasta que haces clic en una propuesta")
             }
@@ -739,7 +739,7 @@ struct MoveMenuItems: View {
             Section("Áreas y proyectos") {
                 ForEach(nodes) { n in
                     if let t = store.target(for: n) {
-                        Button(String(repeating: "   ", count: n.depth) + n.name + (n.link?.type == .folder ? " (nota nueva)" : "")) {
+                        Button(String(repeating: "   ", count: n.depth) + n.name + (n.link?.type == .folder ? tr(" (nota nueva)") : "")) {
                             Task { await store.moveBlock(block, to: t) }
                         }
                     }
@@ -792,7 +792,7 @@ struct BlockCard: View {
             if isBookmark, !editing {
                 BookmarkReading(block: block) { editing = true }
             } else {
-                NotesEditor(text: $text, commit: save, placeholder: "Texto del bloque")
+                NotesEditor(text: $text, commit: save, placeholder: tr("Texto del bloque"))
             }
             if !isBookmark, let d = block.addedDetail {
                 HStack(alignment: .firstTextBaseline, spacing: 5) { Image(systemName: "calendar"); Text(d) }
@@ -809,7 +809,7 @@ struct BlockCard: View {
                     }
                 }
             }
-            RelatedList(title: "Tareas relacionadas", dupLabel: "Parece lo mismo", related: store.related(to: block), open: { save(); openTask($0) })
+            RelatedList(title: tr("Tareas relacionadas"), dupLabel: tr("Parece lo mismo"), related: store.related(to: block), open: { save(); openTask($0) })
                 .textRole(.meta)
             SuggestionChips(block: block)
             if let proposal {
@@ -920,7 +920,7 @@ struct BookmarkReading: View {
             }
             FlowLayout(spacing: 14) {
                 if let a = post.author { Text(a).foregroundStyle(.secondary) }
-                if let u = post.link { link("Abrir en \(post.network ?? "la red")", u) }
+                if let u = post.link { link(tr("Abrir en \(post.network ?? tr("la red"))"), u) }
                 if let s = digest?.link, let u = URL(string: s), let host = u.host() { link(host.replacingOccurrences(of: "www.", with: ""), u) }
             }
             .textRole(.meta)
@@ -1073,7 +1073,7 @@ struct SuggestionChips: View {
         var parts: [String] = []
         if let t = o.target { parts.append(t.label) }
         if !o.reason.isEmpty { parts.append(o.reason) }
-        parts.append("Clic: aplicarlo")
+        parts.append(tr("Clic: aplicarlo"))
         return parts.joined(separator: ". ")
     }
 }

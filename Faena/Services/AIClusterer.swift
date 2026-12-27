@@ -11,11 +11,11 @@ enum ClusterCriterion: Hashable, Identifiable {
 
     var label: String {
         switch self {
-        case .topic: "Por tema"
-        case .action: "Por tipo de acción"
-        case .person: "Por persona u organización"
-        case .effort: "Por esfuerzo"
-        case .impact: "Por impacto"
+        case .topic: tr("Por tema")
+        case .action: tr("Por tipo de acción")
+        case .person: tr("Por persona u organización")
+        case .effort: tr("Por esfuerzo")
+        case .impact: tr("Por impacto")
         case .custom(let s): s
         }
     }
@@ -66,7 +66,7 @@ enum AIClusterer {
         guard !tasks.isEmpty else { return [] }
         #if os(macOS)
         if let claude = claudePath() {
-            guard tasks.count <= 1500 else { throw Failure(message: "Son \(tasks.count) tareas; filtra la lista a menos de 1500 para agrupar.") }
+            guard tasks.count <= 1500 else { throw Failure(message: tr("Son \(tasks.count) tareas; filtra la lista a menos de 1500 para agrupar.")) }
             let json = try await runClaude(claude, prompt: prompt(tasks, criterion, titleLimit: 160))
             let made = groups(from: try decode(json), tasks: tasks)
             return await Subgroups.refine(made, text: Dictionary(tasks.map { ($0.id, $0.title + " [nota: \($0.note)]") }, uniquingKeysWith: { a, _ in a }))
@@ -77,10 +77,10 @@ enum AIClusterer {
 
     // MARK: - What gets sent to it
 
-    static let system = """
+    static var system: String { """
     Eres un asistente que ordena listas de tareas en español. Respondes solo con JSON válido, sin texto \
-    alrededor y sin bloques de código.
-    """
+    alrededor y sin bloques de código.\(AppLanguage.prompt)
+    """ }
 
     static func prompt(_ tasks: [TaskItem], _ criterion: ClusterCriterion, titleLimit: Int) -> String {
         let lines = tasks.enumerated().map { i, t in
@@ -121,7 +121,7 @@ enum AIClusterer {
     static func decode(_ text: String) throws -> Raw {
         guard let a = text.firstIndex(of: "{"), let b = text.lastIndex(of: "}"), a < b,
               let r = try? JSONDecoder().decode(Raw.self, from: Data(text[a...b].utf8)) else {
-            throw Failure(message: "La IA no devolvió grupos que se puedan leer. Prueba otra vez.")
+            throw Failure(message: tr("La IA no devolvió grupos que se puedan leer. Prueba otra vez."))
         }
         return r
     }
@@ -188,7 +188,7 @@ enum AIClusterer {
                 } else {
                     let raw = String(data: data, encoding: .utf8) ?? ""
                     let why = [errText, raw].first { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } ?? "salida \(proc.terminationStatus)"
-                    cont.resume(throwing: Failure(message: "Claude no pudo responder: \(why.prefix(300))"))
+                    cont.resume(throwing: Failure(message: tr("Claude no pudo responder: \(why.prefix(300))")))
                 }
             }
             do {
@@ -196,7 +196,7 @@ enum AIClusterer {
                 input.fileHandleForWriting.write(Data(prompt.utf8))
                 try? input.fileHandleForWriting.close()
             } catch {
-                cont.resume(throwing: Failure(message: "No pude lanzar Claude: \(error.localizedDescription)"))
+                cont.resume(throwing: Failure(message: tr("No pude lanzar Claude: \(error.localizedDescription)")))
             }
         }
     }
@@ -205,7 +205,7 @@ enum AIClusterer {
     // MARK: - Rewrite a note block
 
     static let rewriteSystem = """
-    Reescribes notas personales en español. Corriges erratas, ortografía y puntuación, y haces las \
+    Reescribes notas personales, en el idioma en que están escritas. Corriges erratas, ortografía y puntuación, y haces las \
     frases claras y cortas. Mantienes el sentido, los nombres, los enlaces [[...]] y el formato Markdown \
     (viñetas «- », sangrías con tabulador, casillas). No añades ideas ni comentarios. Respondes solo con \
     el texto reescrito, sin comillas ni explicaciones.
@@ -222,7 +222,7 @@ enum AIClusterer {
         switch SystemLanguageModel.default.availability {
         case .available: break
         case .unavailable(let why):
-            throw Failure(message: "El modelo de Apple Intelligence no está disponible en este aparato (\(why)).")
+            throw Failure(message: tr("El modelo de Apple Intelligence no está disponible en este aparato (\(why))."))
         }
         let session = LanguageModelSession(instructions: rewriteSystem)
         return try await session.respond(to: text).content.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -249,11 +249,11 @@ enum AIClusterer {
         switch SystemLanguageModel.default.availability {
         case .available: break
         case .unavailable(let why):
-            throw Failure(message: "El modelo de Apple Intelligence no está disponible en este aparato (\(why)).")
+            throw Failure(message: tr("El modelo de Apple Intelligence no está disponible en este aparato (\(why))."))
         }
         // The on-device model has a small window: short titles and fairly short lists.
         guard tasks.count <= 90 else {
-            throw Failure(message: "Son \(tasks.count) tareas: en este aparato se agrupan hasta 90. Filtra la lista o agrupa desde el Mac.")
+            throw Failure(message: tr("Son \(tasks.count) tareas: en este aparato se agrupan hasta 90. Filtra la lista o agrupa desde el Mac."))
         }
         let session = LanguageModelSession(instructions: system)
         let r = try await session.respond(to: prompt(tasks, criterion, titleLimit: 70), generating: GenResult.self)

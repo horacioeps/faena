@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0 · 27 December 2026
+
+- **The app is now in English**, and still in Spanish: it follows the language of your device. The AI answers in the same language.
+- **The demo vault and the pictures** are in English.
+
 ## 0.30.0 · 27 December 2026
 
 First public version.

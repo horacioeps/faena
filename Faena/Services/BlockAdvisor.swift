@@ -15,9 +15,9 @@ struct BlockSuggestion: Codable, Hashable, Identifiable {
 
     var label: String {
         switch action {
-        case .task: return "Tarea"
-        case .delete: return "Borrar"
-        case .keep: return "Dejar"
+        case .task: return tr("Tarea")
+        case .delete: return tr("Borrar")
+        case .keep: return tr("Dejar")
         case .move:
             switch target {
             case let .note(path, place, heading)?:
@@ -25,7 +25,7 @@ struct BlockSuggestion: Codable, Hashable, Identifiable {
                 return place == "heading" ? "\(n) › \(heading ?? "")" : n
             case let .folder(path)?:
                 return "\((path as NSString).lastPathComponent)/" + (name.map { " \($0)" } ?? "")
-            case nil: return "Mover"
+            case nil: return tr("Mover")
             }
         }
     }
@@ -82,7 +82,7 @@ enum BlockAdvisor {
     static func decode(_ text: String) throws -> Raw {
         guard let a = text.firstIndex(of: "{"), let z = text.lastIndex(of: "}"),
               let r = try? JSONDecoder().decode(Raw.self, from: Data(text[a...z].utf8)) else {
-            throw AIClusterer.Failure(message: "La IA no devolvió propuestas que se puedan leer. Prueba otra vez.")
+            throw AIClusterer.Failure(message: tr("La IA no devolvió propuestas que se puedan leer. Prueba otra vez."))
         }
         return r
     }
@@ -170,7 +170,7 @@ enum BlockAdvisor {
         switch SystemLanguageModel.default.availability {
         case .available: break
         case .unavailable(let why):
-            throw AIClusterer.Failure(message: "El modelo de Apple Intelligence no está disponible en este aparato (\(why)). Pide las propuestas desde el Mac.")
+            throw AIClusterer.Failure(message: tr("El modelo de Apple Intelligence no está disponible en este aparato (\(why)). Pide las propuestas desde el Mac."))
         }
         // The on-device model has a small window: batches of 6 blocks with little text.
         for start in stride(from: 0, to: blocks.count, by: 6) {

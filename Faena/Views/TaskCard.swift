@@ -80,7 +80,7 @@ struct TaskCard: View {
                     CoverImage(file: f, side: 220).help("Carátula hecha con IA. Se quitan en Ajustes")
                 }
                 // As in Obsidian: bullets and indentation; a click edits them.
-                NotesEditor(text: $notes, commit: save, placeholder: "Añadir notas")
+                NotesEditor(text: $notes, commit: save, placeholder: tr("Añadir notas"))
                 if !task.links.isEmpty { links }
                 // An AI proposal asks for an answer: it shows without opening the details.
                 if task.isOpen, store.advice(task) != nil || store.advising.contains(store.adviceKey(task)) {
@@ -159,40 +159,40 @@ struct TaskCard: View {
     private var chips: some View {
         FlowLayout(spacing: 16) {
             if store.isEvening(task) {
-                chip("moon.fill", "Esta tarde", Theme.indigo, help: "Esta tarde: inicio hoy y etiqueta #\(AppSettings.eveningTag). Clic para cambiarla o quitarla",
+                chip("moon.fill", tr("Esta tarde"), Theme.indigo, help: tr("Esta tarde: inicio hoy y etiqueta #\(AppSettings.eveningTag). Clic para cambiarla o quitarla"),
                      remove: { store.setWhen(task, nil) }) { whenMenu }
             } else if let when = task.whenDate {
-                let field = task.start != nil ? "Fecha de inicio (🛫)" : "Fecha programada (⏳)"
+                let field = task.start != nil ? tr("Fecha de inicio (🛫)") : tr("Fecha programada (⏳)")
                 chip(when <= store.today ? "star.fill" : "calendar", Day.label(when), when <= store.today ? Theme.yellow : .secondary,
-                     help: "\(field): \(Day.label(when))\(when <= store.today ? " · por eso sale en Hoy" : ""). Clic para cambiarla o quitarla",
+                     help: tr("\(field): \(Day.label(when))\(when <= store.today ? tr(" · por eso sale en Hoy") : ""). Clic para cambiarla o quitarla"),
                      remove: { store.setWhen(task, nil) }) { whenMenu }
             }
             if let p = task.priority {
                 chip("exclamationmark", p.label, PriorityMark(p)?.color ?? .secondary,
-                     help: "Prioridad \(p.label.lowercased()) (\(p.emoji) en la nota). Clic para cambiarla o quitarla",
+                     help: tr("Prioridad \(p.label.lowercased()) (\(p.emoji) en la nota). Clic para cambiarla o quitarla"),
                      remove: { store.setPriority(task, nil) }) { priorityMenu }
             }
             if store.isSomeday(task) {
-                chip("archivebox.fill", "Algún día", Theme.beige, help: "En Algún día (etiqueta #\(AppSettings.somedayTag)). Clic para cambiarlo o quitarla",
+                chip("archivebox.fill", tr("Algún día"), Theme.beige, help: tr("En Algún día (etiqueta #\(AppSettings.somedayTag)). Clic para cambiarlo o quitarla"),
                      remove: { store.setSomeday(task, false) }) { whenMenu }
             }
             if let due = task.due {
                 let d = Day.dueLabel(due, today: store.today)
-                chip("flag.fill", d.text, d.urgent ? Theme.red : .secondary, help: "Fecha límite (📅): \(Day.label(due)). Clic para cambiarla o quitarla",
+                chip("flag.fill", d.text, d.urgent ? Theme.red : .secondary, help: tr("Fecha límite (📅): \(Day.label(due)). Clic para cambiarla o quitarla"),
                      remove: { store.apply(task, TaskChanges(due: .clear)) }) { dueMenu }
             }
             if let r = task.reminder {
-                chip("bell.fill", Day.reminderLabel(r), Theme.orange, help: "Recordatorio (⏰): avisa \(Day.reminderLabel(r)). Clic para cambiarlo o quitarlo",
+                chip("bell.fill", Day.reminderLabel(r), Theme.orange, help: tr("Recordatorio (⏰): avisa \(Day.reminderLabel(r)). Clic para cambiarlo o quitarlo"),
                      remove: { store.apply(task, TaskChanges(reminder: .clear)) }) {
                     Button("Cambiar fecha y hora…", systemImage: "bell") { picking = .reminder }
                 }
             }
             if let rule = task.recurrence {
-                chip("repeat", Recurrence.label(rule), .secondary, help: "Se repite (🔁 \(rule)). Clic para cambiarlo o quitarlo",
+                chip("repeat", Recurrence.label(rule), .secondary, help: tr("Se repite (🔁 \(rule)). Clic para cambiarlo o quitarlo"),
                      remove: { store.apply(task, TaskChanges(recurrence: .clear)) }) { recurrenceMenu }
             }
             ForEach(task.tags, id: \.self) { tag in
-                chip("tag", tag, .secondary, help: "Etiqueta #\(tag). Clic para poner o quitar etiquetas o quitarla",
+                chip("tag", tag, .secondary, help: tr("Etiqueta #\(tag). Clic para poner o quitar etiquetas o quitarla"),
                      remove: { store.setTag(task, tag, on: false) }) { tagsMenu }
             }
         }
@@ -312,8 +312,8 @@ struct TaskCard: View {
 
     private var detailsLabel: String {
         let r = task.isOpen ? store.related(to: task) : []
-        if r.contains(where: \.dup) { return "Detalles · parece repetida" }
-        return r.isEmpty ? "Detalles" : "Detalles · \(r.count) \(r.count == 1 ? "relacionada" : "relacionadas")"
+        if r.contains(where: \.dup) { return tr("Detalles · parece repetida") }
+        return r.isEmpty ? tr("Detalles") : tr("Detalles · \(r.count) \(r.count == 1 ? tr("relacionada") : tr("relacionadas"))")
     }
 
     private var details: some View {
@@ -364,12 +364,12 @@ struct TaskCard: View {
         context = .loading
         let t = task
         Task {
-            guard let api = APIClient.fromSettings() else { context = .failed("Sin servidor"); return }
+            guard let api = APIClient.fromSettings() else { context = .failed(tr("Sin servidor")); return }
             do {
                 let text = try await api.noteText(t.path)
                 context = NoteContextView.slice(text, task: t)
             } catch {
-                context = .failed("No se pudo leer la nota")
+                context = .failed(tr("No se pudo leer la nota"))
             }
         }
     }
@@ -464,7 +464,7 @@ struct RelatedBox: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .help(groups.map { "\($0.0.label): \($0.1)" }.joined(separator: "\n"))
             }
-            RelatedList(title: "Relacionadas", dupLabel: "Parece repetida", related: related, open: open)
+            RelatedList(title: tr("Relacionadas"), dupLabel: tr("Parece repetida"), related: related, open: open)
         }
         .textRole(.meta)
     }
@@ -511,14 +511,14 @@ struct RelatedList: View {
 /// Tasks plugin recurrence rules that Faena can repeat on completion.
 enum Recurrence {
     static let presets: [(label: String, rule: String)] = [
-        ("Cada día", "every day"),
-        ("Cada semana", "every week"),
-        ("Cada 2 semanas", "every 2 weeks"),
-        ("Cada mes", "every month"),
-        ("Cada 3 meses", "every 3 months"),
-        ("Cada año", "every year"),
-        ("Cada semana después de hacerla", "every week when done"),
-        ("Cada mes después de hacerla", "every month when done"),
+        (tr("Cada día"), "every day"),
+        (tr("Cada semana"), "every week"),
+        (tr("Cada 2 semanas"), "every 2 weeks"),
+        (tr("Cada mes"), "every month"),
+        (tr("Cada 3 meses"), "every 3 months"),
+        (tr("Cada año"), "every year"),
+        (tr("Cada semana después de hacerla"), "every week when done"),
+        (tr("Cada mes después de hacerla"), "every month when done"),
     ]
 
     static func label(_ rule: String) -> String {
@@ -540,7 +540,7 @@ struct DatePickSheet: View {
                 DatePicker(kind == .reminder ? "Fecha y hora" : "Fecha", selection: $date,
                            displayedComponents: kind == .reminder ? [.date, .hourAndMinute] : [.date])
                     .datePickerStyle(.graphical)
-                    .environment(\.locale, Locale(identifier: "es_ES"))
+                    .environment(\.locale, AppLanguage.locale)
             }
             .formStyle(.grouped)
             .navigationTitle(kind == .when ? "Cuándo" : kind == .deadline ? "Fecha límite" : "Recordatorio")
@@ -641,7 +641,7 @@ struct NoteContextView: View {
     /// Finds the task line (by its text, near `line`; otherwise `line`) and cuts around it.
     static func slice(_ text: String, task: TaskItem) -> Content {
         let all = text.components(separatedBy: "\n")
-        guard !all.isEmpty else { return .failed("La nota está vacía") }
+        guard !all.isEmpty else { return .failed(tr("La nota está vacía")) }
         let guess = min(max(task.line - 1, 0), all.count - 1)
         let raw = task.raw.trimmingCharacters(in: .whitespaces)
         let found = all.indices

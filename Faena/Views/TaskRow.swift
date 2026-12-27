@@ -342,7 +342,7 @@ struct TaskRow: View {
             if key.isDate {
                 // When sorting by a date, that date always shows, in blue (and «sin fecha» if there is none).
                 let v = key.dateValue(task)
-                chip(key.icon, v.map(Day.label) ?? "sin fecha", v == nil ? Color.secondary.opacity(0.6) : Theme.blue)
+                chip(key.icon, v.map(Day.label) ?? tr("sin fecha"), v == nil ? Color.secondary.opacity(0.6) : Theme.blue)
                     .help(v.map { "\(key.plainLabel): \(Day.label($0)). Es el dato por el que ordenas" } ?? "No tiene \(key.plainLabel.lowercased()): por eso va al final")
             }
             if store.showCreated, key != .created, let c = task.created {

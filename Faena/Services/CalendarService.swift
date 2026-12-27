@@ -29,7 +29,7 @@ final class CalendarService {
         let start = Calendar.current.startOfDay(for: day)
         let end = Calendar.current.date(byAdding: .day, value: 1, to: start)!
         let found = store.events(matching: store.predicateForEvents(withStart: start, end: end, calendars: nil))
-        let fmt = Date.FormatStyle(date: .omitted, time: .shortened).locale(Locale(identifier: "es_ES"))
+        let fmt = Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLanguage.locale)
         events = found
             .sorted { ($0.isAllDay ? 0 : 1, $0.startDate) < ($1.isAllDay ? 0 : 1, $1.startDate) }
             .map { e in

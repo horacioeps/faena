@@ -35,12 +35,12 @@ enum Day {
 
     /// «Hoy», «Mañana», «vie 31 oct»… for the row labels.
     static func label(_ s: String) -> String {
-        if s == today { return "Hoy" }
-        if s == offset(1) { return "Mañana" }
-        if s == offset(-1) { return "Ayer" }
+        if s == today { return tr("Hoy") }
+        if s == offset(1) { return tr("Mañana") }
+        if s == offset(-1) { return tr("Ayer") }
         guard let d = date(s) else { return s }
         let sameYear = Calendar.current.isDate(d, equalTo: Date(), toGranularity: .year)
-        return d.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year(sameYear ? .omitted : .defaultDigits).locale(Locale(identifier: "es_ES")))
+        return d.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year(sameYear ? .omitted : .defaultDigits).locale(AppLanguage.locale))
     }
 
     /// Things-style deadline: «Vence hoy», «Quedan 3 días», «Venció hace 2 días» or the date.
@@ -48,11 +48,11 @@ enum Day {
         guard let d = date(s), let t = date(today) else { return (s, false) }
         let days = Calendar.current.dateComponents([.day], from: t, to: d).day ?? 0
         switch days {
-        case ..<(-1): return ("Venció hace \(-days) días", true)
-        case -1: return ("Venció ayer", true)
-        case 0: return ("Vence hoy", true)
-        case 1: return ("Vence mañana", true)
-        case 2...7: return ("Quedan \(days) días", true)
+        case ..<(-1): return (tr("Venció hace \(-days) días"), true)
+        case -1: return (tr("Venció ayer"), true)
+        case 0: return (tr("Vence hoy"), true)
+        case 1: return (tr("Vence mañana"), true)
+        case 2...7: return (tr("Quedan \(days) días"), true)
         default: return (label(s), false)
         }
     }
@@ -77,9 +77,9 @@ enum Day {
 
     /// Long section title: «Viernes, 31 de octubre».
     static func sectionTitle(_ s: String) -> String {
-        if s == today { return "Hoy" }
-        if s == offset(1) { return "Mañana" }
+        if s == today { return tr("Hoy") }
+        if s == offset(1) { return tr("Mañana") }
         guard let d = date(s) else { return s }
-        return d.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "es_ES"))).capitalized
+        return d.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLanguage.locale)).capitalized
     }
 }

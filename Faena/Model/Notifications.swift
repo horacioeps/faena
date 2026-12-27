@@ -30,6 +30,9 @@ extension FaenaNotification {
         let p = date.split(separator: "-").compactMap { Int($0) }
         guard p.count == 3,
               let d = Calendar(identifier: .gregorian).date(from: DateComponents(year: p[0], month: p[1], day: p[2])) else { return date }
+        if AppLanguage.isEnglish {
+            return d.formatted(.dateTime.weekday(.wide).locale(AppLanguage.locale)) + " \(p[2]) " + d.formatted(.dateTime.month(.abbreviated).locale(AppLanguage.locale))
+        }
         let dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
         let meses = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
         let w = Calendar(identifier: .gregorian).component(.weekday, from: d)

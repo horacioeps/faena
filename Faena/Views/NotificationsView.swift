@@ -138,7 +138,7 @@ struct NotificationsView: View {
             Image(systemName: Self.icon(topic)).foregroundStyle(Theme.red).textRole(.listTitle)
             Text(topic).textRole(.listTitle).lineLimit(1).fixedSize()
             let total = list.reduce(0) { $0 + $1.items.count }
-            Text(list.isEmpty ? "" : "\(list.count) \(list.count == 1 ? "día" : "días") sin revisar · \(total) tareas propuestas")
+            Text(list.isEmpty ? "" : "\(list.count) \(list.count == 1 ? tr("día") : tr("días")) sin revisar · \(total) tareas propuestas")
                 .textRole(.meta).foregroundStyle(.secondary)
             Spacer()
         }
@@ -149,7 +149,7 @@ struct NotificationsView: View {
         Divider().padding(.top, 10)
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             foldable(n.id) { Text(n.dayLabel.prefix(1).uppercased() + n.dayLabel.dropFirst()).textRole(.header) }
-            Text("\(n.items.count) propuestas" + (count > 0 ? " · \(count) marcadas" : ""))
+            Text(tr("\(n.items.count) propuestas") + (count > 0 ? tr(" · \(count) marcadas") : ""))
                 .textRole(.meta).foregroundStyle(.secondary).monospacedDigit()
             Spacer()
             Button("Descartar el día entero") {
@@ -260,14 +260,14 @@ struct NotificationsView: View {
 
     private var bar: some View {
         HStack(spacing: 12) {
-            Text("\(marked.count) \(marked.count == 1 ? "marcada" : "marcadas")").textRole(.title, weight: .semibold).monospacedDigit()
+            Text("\(marked.count) \(marked.count == 1 ? tr("marcada") : tr("marcadas"))").textRole(.title, weight: .semibold).monospacedDigit()
             Text("→ principio de «Investigación diaria», con #\(list.first?.tag ?? "")")
                 .textRole(.meta).foregroundStyle(.secondary).lineLimit(1)
             Spacer()
             if !marked.isEmpty {
                 Button("Desmarcar todo") { marked = [] }.buttonStyle(.plain).foregroundStyle(Theme.blue).textRole(.meta)
             }
-            Button(marked.isEmpty ? "Crear tareas" : "Crear \(marked.count) \(marked.count == 1 ? "tarea" : "tareas")") { create() }
+            Button(marked.isEmpty ? "Crear tareas" : "Crear \(marked.count) \(marked.count == 1 ? tr("tarea") : tr("tareas"))") { create() }
                 .buttonStyle(.borderedProminent)
                 .disabled(marked.isEmpty || busy)
                 .keyboardShortcut(.defaultAction)

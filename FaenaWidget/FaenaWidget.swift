@@ -10,9 +10,9 @@ struct HoyEntry: TimelineEntry {
 struct HoyProvider: TimelineProvider {
     func placeholder(in context: Context) -> HoyEntry {
         HoyEntry(date: Date(), items: [
-            .init(title: "Revisar la memoria", priority: "high", evening: false, overdue: true),
-            .init(title: "Llamar a Marta", priority: nil, evening: false, overdue: false),
-            .init(title: "Leer el paper", priority: nil, evening: true, overdue: false),
+            .init(title: tr("Revisar la memoria"), priority: "high", evening: false, overdue: true),
+            .init(title: tr("Llamar a Marta"), priority: nil, evening: false, overdue: false),
+            .init(title: tr("Leer el paper"), priority: nil, evening: true, overdue: false),
         ])
     }
 

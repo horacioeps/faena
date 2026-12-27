@@ -10,10 +10,10 @@ struct FoldButtons: View {
         if !tree.isEmpty {
             let several = tree.levels > 1
             HStack(spacing: 2) {
-                button("Plegar", "rectangle.compress.vertical", tree.foldLevel,
-                       help: several ? "Plegar un nivel. Clic derecho: plegar todo" : "Plegar todo")
-                button("Desplegar", "rectangle.expand.vertical", tree.unfoldLevel,
-                       help: several ? "Desplegar un nivel. Clic derecho: desplegar todo" : "Desplegar todo")
+                button(tr("Plegar"), "rectangle.compress.vertical", tree.foldLevel,
+                       help: several ? tr("Plegar un nivel. Clic derecho: plegar todo") : tr("Plegar todo"))
+                button(tr("Desplegar"), "rectangle.expand.vertical", tree.unfoldLevel,
+                       help: several ? tr("Desplegar un nivel. Clic derecho: desplegar todo") : tr("Desplegar todo"))
             }
             .fixedSize()
             .contextMenu {

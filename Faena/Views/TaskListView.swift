@@ -129,7 +129,7 @@ struct TaskListView: View {
 
     private var snoozeTitle: String {
         guard let list = snoozing else { return "" }
-        return list.count == 1 ? list[0].title : "\(list.count) tareas"
+        return list.count == 1 ? list[0].title : tr("\(list.count) tareas")
     }
 
     #if os(macOS)
@@ -236,7 +236,7 @@ struct TaskListView: View {
                     list.forEach { store.setWhen($0, day) }
                     multi = []
                     expanded = nil
-                    store.toast = "Pospuesta hasta \(Day.label(day))."
+                    store.toast = tr("Pospuesta hasta \(Day.label(day)).")
                 }
                 .environment(\.fontScale, 1)
             }
@@ -385,7 +385,7 @@ struct TaskListView: View {
     @ViewBuilder private func listContent(_ sections: [TaskSection]) -> some View {
         Group {
             if searchingAll {
-                ListHeader(list: list, titleOverride: "Buscar en todo", icon: "magnifyingglass")
+                ListHeader(list: list, titleOverride: tr("Buscar en todo"), icon: "magnifyingglass")
             } else if let node {
                 NodeHeader(node: node, edit: { editingNode = .edit(node.key) })
             } else {
@@ -449,7 +449,7 @@ struct TaskListView: View {
                     .listRowInsets(rowInsets())
                 }
             } header: {
-                sectionHeader(TaskSection(id: "projects-done", title: "Proyectos completados", tasks: []))
+                sectionHeader(TaskSection(id: "projects-done", title: tr("Proyectos completados"), tasks: []))
             }
         }
 
@@ -465,7 +465,7 @@ struct TaskListView: View {
         if let groups = aiGroups, !searchingAll {
             aiContent(groups, sections)
         } else if showsTabs, todayTab != .list {
-            groupRows(tabGroups(sections), sections, rest: "Sin clasificar")
+            groupRows(tabGroups(sections), sections, rest: tr("Sin clasificar"))
         } else if clustered {
             clusterContent(tree)
         } else {
@@ -578,7 +578,7 @@ struct TaskListView: View {
         let fold = FoldButtons(tree: tree, apply: applyFold)
         let filter = FilterBar(showDoneSort: list == .logbook)
         if showsTabs {
-            let tabs = TodayTabBar(tab: isAgents ? $agentsTab : $hoyTab, what: isAgents ? "Agentes" : "Hoy", listLabel: isAgents ? "Proyecto" : nil)
+            let tabs = TodayTabBar(tab: isAgents ? $agentsTab : $hoyTab, what: isAgents ? tr("Agentes") : tr("Hoy"), listLabel: isAgents ? tr("Proyecto") : nil)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: Gap.l) { tabs; fold; Spacer(minLength: 0); filter }
                 VStack(alignment: .leading, spacing: Gap.s) {
@@ -717,7 +717,7 @@ struct TaskListView: View {
     private func runAI(_ c: ClusterCriterion, _ sections: [TaskSection]) {
         var seen = Set<String>()
         let tasks = sections.flatMap(\.tasks).filter { seen.insert($0.id).inserted }
-        guard !tasks.isEmpty else { aiError = "No hay tareas en la lista."; return }
+        guard !tasks.isEmpty else { aiError = tr("No hay tareas en la lista."); return }
         let dest = destination
         aiBusy = true
         Task {
@@ -759,7 +759,7 @@ struct TaskListView: View {
         .listRowSeparator(.hidden)
         .listRowInsets(rowInsets(top: 4))
 
-        groupRows(groups, sections, rest: "Sin agrupar")
+        groupRows(groups, sections, rest: tr("Sin agrupar"))
     }
 
     private func groupRows(_ groups: [AIGroup], _ sections: [TaskSection], rest: String) -> some View {
@@ -788,7 +788,7 @@ struct TaskListView: View {
                     .foregroundStyle(.secondary)
                     .frame(width: 18 * scale)
                     .padding(.trailing, columnsOn ? (ColumnMetrics.check - 18) * scale + ColumnMetrics.pad : 10)
-                Text(g.title)
+                Text(trName(g.title))
                     .textRole(depth == 0 ? .header : .title, weight: depth == 0 ? .semibold : .medium)
                     .foregroundStyle(.primary)
                 Text("\(count)").textRole(.meta).foregroundStyle(.secondary).monospacedDigit().padding(.leading, Gap.s)
@@ -798,7 +798,7 @@ struct TaskListView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Grupo virtual hecho con IA · \(count) tareas. Clic: \(open ? "plegar" : "desplegar")")
+        .help("Grupo virtual hecho con IA · \(count) tareas. Clic: \(open ? tr("plegar") : tr("desplegar"))")
         .padding(.leading, CGFloat(depth) * 18)
         .listRowSeparator(.hidden)
         .listRowInsets(rowInsets(top: depth == 0 ? Gap.l : 4))
@@ -862,7 +862,7 @@ struct TaskListView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Carpeta \(c.id) · \(c.count) tareas. Clic: \(open ? "plegar" : "desplegar")")
+        .help("Carpeta \(c.id) · \(c.count) tareas. Clic: \(open ? tr("plegar") : tr("desplegar"))")
         .padding(.leading, CGFloat(c.depth) * 18)
         .listRowSeparator(.hidden)
         .listRowInsets(rowInsets(top: c.depth == 0 ? 6 : 0))
@@ -1011,22 +1011,22 @@ struct TaskListView: View {
     }
 
     private var emptyTitle: String {
-        if !query.isEmpty { return "Sin resultados" }
-        if store.isFiltering { return "Nada con estos filtros" }
-        return "Nada en \(list.title.lowercased())"
+        if !query.isEmpty { return tr("Sin resultados") }
+        if store.isFiltering { return tr("Nada con estos filtros") }
+        return tr("Nada en \(list.title.lowercased())")
     }
 
     private var emptyText: String {
-        if store.isFiltering { return "Cambia la etiqueta, la prioridad o el tramo de eliminación (EL) de arriba." }
+        if store.isFiltering { return tr("Cambia la etiqueta, la prioridad o el tramo de eliminación (EL) de arriba.") }
         if let node {
-            return node.path == nil ? "Asocia una nota o carpeta de Obsidian con «Editar»." : "No hay tareas abiertas en «\(node.link?.label ?? "")»."
+            return node.path == nil ? tr("Asocia una nota o carpeta de Obsidian con «Editar».") : tr("No hay tareas abiertas en «\(node.link?.label ?? "")».")
         }
         switch list {
-        case .someday: return "Las tareas con #\(AppSettings.somedayTag). Desliza una tarea a la izquierda → Algún día."
-        case .anytime: return "Las tareas que se pueden hacer ya: sin fecha de inicio futura."
-        case .today: return "Desliza una tarea a la izquierda en cualquier lista para traerla a Hoy."
-        case .inbox: return "Aquí salen las tareas recién creadas que aún no tienen fecha."
-        case .logbook: return "Las tareas completadas en los últimos 14 días."
+        case .someday: return tr("Las tareas con #\(AppSettings.somedayTag). Desliza una tarea a la izquierda → Algún día.")
+        case .anytime: return tr("Las tareas que se pueden hacer ya: sin fecha de inicio futura.")
+        case .today: return tr("Desliza una tarea a la izquierda en cualquier lista para traerla a Hoy.")
+        case .inbox: return tr("Aquí salen las tareas recién creadas que aún no tienen fecha.")
+        case .logbook: return tr("Las tareas completadas en los últimos 14 días.")
         default: return ""
         }
     }
@@ -1065,7 +1065,7 @@ struct TodayTabBar: View {
     @Binding var tab: TodayTab
     var tabs = TodayTab.tasks
     /// What's being grouped («Hoy», «Notas diarias»…) and how many are being classified now.
-    var what = "Hoy"
+    var what = tr("Hoy")
     var busy: Int? = nil
     /// Another name for «Lista»: in Agents, the normal list is by project.
     var listLabel: String? = nil
@@ -1075,9 +1075,9 @@ struct TodayTabBar: View {
 
     private func help(_ t: TodayTab) -> String {
         switch t {
-        case .list: listLabel.map { "\(what) por \($0.lowercased())" } ?? "\(what), sin agrupar"
-        case .date: "\(what) por la fecha en que escribiste cada bloque, según el historial de Obsidian Sync"
-        default: "\(what) por \(t.label.lowercased()). Lo hace la IA y se actualiza solo"
+        case .list: listLabel.map { tr("\(what) por \($0.lowercased())") } ?? tr("\(what), sin agrupar")
+        case .date: tr("\(what) por la fecha en que escribiste cada bloque, según el historial de Obsidian Sync")
+        default: tr("\(what) por \(t.label.lowercased()). Lo hace la IA y se actualiza solo")
         }
     }
 
@@ -1140,7 +1140,7 @@ struct NodeHeader: View {
                     HStack(spacing: 4) {
                         Image(systemName: link.type == .note ? "doc.text" : "folder")
                         let label = link.type == .folder ? link.target : link.label
-                        Text(node.path == nil ? "\(label) (no la encuentro en el vault)" : label)
+                        Text(node.path == nil ? tr("\(label) (no la encuentro en el vault)") : label)
                         if !node.isArea, let o = node.open, let d = node.done, o + d > 0 {
                             Text("· \(d) de \(o + d) hechas").foregroundStyle(.secondary)
                         }
@@ -1153,14 +1153,14 @@ struct NodeHeader: View {
             }
             if let deadline = node.deadline {
                 let d = Day.dueLabel(deadline, today: store.today)
-                Label(d.urgent ? d.text : "Fecha límite: \(d.text)", systemImage: "flag.fill")
+                Label(d.urgent ? d.text : tr("Fecha límite: \(d.text)"), systemImage: "flag.fill")
                     .foregroundStyle(d.urgent ? Theme.red : .secondary)
                     .textRole(.meta)
             }
         }
         .padding(.bottom, 2)
         .confirmationDialog("¿Completar «\(node.name)»?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Completar \(store.count(node)) tareas y el \(node.isArea ? "área" : "proyecto")") {
+            Button("Completar \(store.count(node)) tareas y el \(node.isArea ? tr("área") : tr("proyecto"))") {
                 Task { await store.completeProject(node) }
             }
         } message: {
@@ -1247,15 +1247,15 @@ struct FilterBar: View {
     private var activeChips: [Chip] {
         var out: [Chip] = []
         if let tag = store.tagFilter {
-            let name = tag == TaskStore.untagged ? "Sin etiqueta" : tag == TaskItem.parallelTag ? "Paralelo"
-                : tag == TaskItem.firstHourTag ? "1ª hora" : "#\(tag)"
+            let name = tag == TaskStore.untagged ? tr("Sin etiqueta") : tag == TaskItem.parallelTag ? tr("Paralelo")
+                : tag == TaskItem.firstHourTag ? tr("1ª hora") : "#\(tag)"
             out.append(Chip(label: name) { store.tagFilter = nil })
         }
         for p in Priority.allCases where store.priorityFilter.contains(p) {
-            out.append(Chip(label: "Prioridad \(p.label.lowercased())") { store.togglePriorityFilter(p) })
+            out.append(Chip(label: tr("Prioridad \(p.label.lowercased())")) { store.togglePriorityFilter(p) })
         }
         if store.noPriorityFilter {
-            out.append(Chip(label: "Sin prioridad") { store.noPriorityFilter = false })
+            out.append(Chip(label: tr("Sin prioridad")) { store.noPriorityFilter = false })
         }
         for b in ELBand.allCases where store.elFilter.contains(b) {
             out.append(Chip(label: "EL \(b.label)") { store.toggleELFilter(b) })
@@ -1266,27 +1266,27 @@ struct FilterBar: View {
     /// The panel: tags, priority and EL, in groups.
     private var options: some View {
         VStack(alignment: .leading, spacing: 14) {
-            group("Etiqueta") {
+            group(tr("Etiqueta")) {
                 ForEach(store.filterTags, id: \.self) { tag in
                     pill(tag, selected: store.tagFilter == tag) { store.tagFilter = store.tagFilter == tag ? nil : tag }
                 }
-                pill("Sin etiqueta", selected: store.tagFilter == TaskStore.untagged) {
+                pill(tr("Sin etiqueta"), selected: store.tagFilter == TaskStore.untagged) {
                     store.tagFilter = store.tagFilter == TaskStore.untagged ? nil : TaskStore.untagged
                 }
-                pill("Paralelo", selected: store.tagFilter == TaskItem.parallelTag) {
+                pill(tr("Paralelo"), selected: store.tagFilter == TaskItem.parallelTag) {
                     store.tagFilter = store.tagFilter == TaskItem.parallelTag ? nil : TaskItem.parallelTag
                 }
-                pill("1ª hora", selected: store.tagFilter == TaskItem.firstHourTag) {
+                pill(tr("1ª hora"), selected: store.tagFilter == TaskItem.firstHourTag) {
                     store.tagFilter = store.tagFilter == TaskItem.firstHourTag ? nil : TaskItem.firstHourTag
                 }
             }
-            group("Prioridad (se pueden marcar varias)") {
+            group(tr("Prioridad (se pueden marcar varias)")) {
                 ForEach(Priority.allCases) { p in
                     pill(p.label, selected: store.priorityFilter.contains(p)) { store.togglePriorityFilter(p) }
                 }
-                pill("Sin prioridad", selected: store.noPriorityFilter) { store.noPriorityFilter.toggle() }
+                pill(tr("Sin prioridad"), selected: store.noPriorityFilter) { store.noPriorityFilter.toggle() }
             }
-            group("Eliminación, EL (se pueden marcar varios)") {
+            group(tr("Eliminación, EL (se pueden marcar varios)")) {
                 ForEach(ELBand.allCases) { b in
                     pill(b.label, selected: store.elFilter.contains(b)) { store.toggleELFilter(b) }
                         .help(b.help)

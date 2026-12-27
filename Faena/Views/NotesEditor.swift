@@ -8,7 +8,7 @@ struct NotesEditor: View {
     /// Called when editing ends (on leaving the field or with Esc).
     var commit: () -> Void = {}
     /// Gray text when empty.
-    var placeholder = "Notas"
+    var placeholder = tr("Notas")
     @State private var editing = false
     @Environment(\.fontScale) private var scale
 

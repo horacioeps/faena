@@ -24,7 +24,7 @@ enum AIRunner {
         switch SystemLanguageModel.default.availability {
         case .available: break
         case .unavailable(let why):
-            throw AIClusterer.Failure(message: "El modelo de Apple Intelligence no está disponible en este aparato (\(why)). Hazlo desde el Mac.")
+            throw AIClusterer.Failure(message: tr("El modelo de Apple Intelligence no está disponible en este aparato (\(why)). Hazlo desde el Mac."))
         }
         return try await LanguageModelSession(instructions: system).respond(to: prompt).content
     }
@@ -32,7 +32,7 @@ enum AIRunner {
     static func decode<T: Decodable>(_ type: T.Type, _ text: String) throws -> T {
         guard let a = text.firstIndex(of: "{"), let z = text.lastIndex(of: "}"), a < z,
               let r = try? JSONDecoder().decode(T.self, from: Data(text[a...z].utf8)) else {
-            throw AIClusterer.Failure(message: "La IA no devolvió una respuesta que se pueda leer. Prueba otra vez.")
+            throw AIClusterer.Failure(message: tr("La IA no devolvió una respuesta que se pueda leer. Prueba otra vez."))
         }
         return r
     }
@@ -64,7 +64,7 @@ enum AIRunner {
     }
 
     /// Who uses the app, so the suggestions make sense. It's written in Ajustes → «Sobre ti».
-    static var profile: String { AppSettings.profile }
+    static var profile: String { AppSettings.profile + AppLanguage.prompt }
 }
 
 private extension String {

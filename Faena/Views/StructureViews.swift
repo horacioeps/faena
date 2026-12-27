@@ -138,7 +138,7 @@ struct NodeEditor: View {
                 NavigationLink {
                     NotePicker(selection: $link, suggestion: name)
                 } label: {
-                    LabeledContent("Nota o carpeta", value: link?.label ?? "Ninguna")
+                    LabeledContent("Nota o carpeta", value: link?.label ?? tr("Ninguna"))
                 }
                 if link != nil {
                     Button("Quitar la nota", role: .destructive) { link = nil }
@@ -146,14 +146,14 @@ struct NodeEditor: View {
             } header: {
                 Text("En Obsidian")
             } footer: {
-                Text("Las tareas de esa nota (o de las notas de esa carpeta) son las de este \(isArea ? "área" : "proyecto"). Con el botón + dentro del \(isArea ? "área" : "proyecto"), la tarea nueva va a esa nota.")
+                Text("Las tareas de esa nota (o de las notas de esa carpeta) son las de este \(isArea ? tr("área") : tr("proyecto")). Con el botón + dentro del \(isArea ? tr("área") : tr("proyecto")), la tarea nueva va a esa nota.")
             }
 
             Section("Fecha límite") {
                 Toggle("📅 Fecha límite", isOn: Binding(get: { deadline != nil }, set: { deadline = $0 ? Day.offset(7) : nil }))
                 if let d = deadline.flatMap(Day.date) {
                     DatePicker("Vence", selection: Binding(get: { d }, set: { deadline = Day.string($0) }), displayedComponents: .date)
-                        .environment(\.locale, Locale(identifier: "es_ES"))
+                        .environment(\.locale, AppLanguage.locale)
                 }
             }
 

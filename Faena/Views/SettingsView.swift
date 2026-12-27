@@ -236,11 +236,11 @@ struct SettingsView: View {
         guard let api = APIClient.fromSettings() else { return }
         do {
             try await api.health()
-            result = "Conectado ✓"
+            result = tr("Conectado ✓")
             url = AppSettings.serverURL
             await store.refresh()
         } catch {
-            result = "No conecta: \(error.localizedDescription)"
+            result = tr("No conecta: \(error.localizedDescription)")
         }
     }
 }

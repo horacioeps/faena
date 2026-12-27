@@ -108,10 +108,10 @@ struct ColumnHeader: View {
     }
 
     private func help(_ c: TaskColumn, sorted: Bool) -> String {
-        guard let k = c.sortKey else { return "Arrastrar para mover la columna. Clic derecho: elegir columnas" }
-        let now = sorted ? "Ahora: \(k.directionLabel(ascending: store.sortAscending)). Clic: \(k.directionLabel(ascending: !store.sortAscending))"
-                         : "Clic: ordenar por \(c.label.lowercased())"
-        return now + ". Arrastrar para mover la columna. Clic derecho: elegir columnas"
+        guard let k = c.sortKey else { return tr("Arrastrar para mover la columna. Clic derecho: elegir columnas") }
+        let now = sorted ? tr("Ahora: \(k.directionLabel(ascending: store.sortAscending)). Clic: \(k.directionLabel(ascending: !store.sortAscending))")
+                         : tr("Clic: ordenar por \(c.label.lowercased())")
+        return now + tr(". Arrastrar para mover la columna. Clic derecho: elegir columnas")
     }
 
     @ViewBuilder private var columnsMenu: some View {

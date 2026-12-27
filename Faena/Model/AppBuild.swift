@@ -8,7 +8,7 @@ enum AppBuild {
     }
 
     static var date: String {
-        Bundle.main.object(forInfoDictionaryKey: "FaenaBuildDate") as? String ?? "sin fecha"
+        Bundle.main.object(forInfoDictionaryKey: "FaenaBuildDate") as? String ?? tr("sin fecha")
     }
 
     static var label: String { "v\(version) · \(date)" }
