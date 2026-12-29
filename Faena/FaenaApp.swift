@@ -15,6 +15,7 @@ struct FaenaApp: App {
                 .environment(store)
                 .onAppear {
                     quickEntry.store = store
+                    Explainer.shared.start()
                     Task { try? await Task.sleep(for: .milliseconds(300)); WindowFit.clamp() }
                 }
         }
@@ -37,6 +38,7 @@ struct FaenaApp: App {
                 Divider()
             }
             TaskCommands()
+            HelpCommands()
             CommandMenu("Filtros") {
                 ForEach(Array(store.filterTags.prefix(9).enumerated()), id: \.offset) { i, tag in
                     Toggle("#\(tag)", isOn: Binding(get: { store.tagFilter == tag }, set: { store.tagFilter = $0 ? tag : nil }))
@@ -71,6 +73,13 @@ struct FaenaApp: App {
                     .disabled(!store.isFiltering)
             }
         }
+
+        Window("Ayuda de Faena", id: HelpCenter.window) {
+            HelpView().environment(\.fontScale, FontScale.clamp(fontScale)).frame(minWidth: 700, minHeight: 420)
+        }
+        .defaultSize(width: 980, height: 720)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
 
         Settings {
             SettingsView()

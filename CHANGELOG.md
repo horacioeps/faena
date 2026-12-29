@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.36.0 · 29 December 2026
+
+- **Help inside the app:** a manual, the keyboard shortcuts and what is new. On the Mac, in the Help menu (⌘/ for the shortcuts); on iPhone and iPad, in Settings. The version at the bottom of the sidebar opens it too.
+- **Cards that explain:** on the Mac, keep the mouse still for 4 seconds on a section or a button. They can be turned off in Settings.
+- **Day summary**, a button in Day plan: what you did, what is left and what goes to tomorrow, with a button to move it. The AI can put it into a few sentences. The last 14 days are kept. Update the server too.
+- **Connect Claude (MCP):** `server/faena_mcp.py` lets Claude Code, or any MCP client, find, create and change your tasks. It can’t delete them.
+
 ## 0.35.0 · 29 December 2026
 
 - **Board:** tasks in columns by status, for Today, all tasks or one project. To do, Next, In progress, Waiting, To review and Done; hide, reorder or add columns. Drag a task to move it. The note keeps the plain Obsidian status; the extra columns live on the server. Update the server too.

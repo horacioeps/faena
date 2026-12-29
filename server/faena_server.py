@@ -1987,7 +1987,7 @@ class Vault:
         return {"saved": len(rows)}
 
     # Small documents that every device shares and only the app understands, outside the vault.
-    DOCS = {"board": "tablero.json", "day": "plan-dia.json", "review": "repaso.json"}
+    DOCS = {"board": "tablero.json", "day": "plan-dia.json", "review": "repaso.json", "learned": "aprendido.json", "summary": "resumen-dia.json"}
 
     def doc(self, name: str) -> dict:
         """{data, rev}. `data` is null and `rev` 0 if it was never saved."""

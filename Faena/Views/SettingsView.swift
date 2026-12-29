@@ -27,9 +27,13 @@ struct SettingsView: View {
     /// Show task cover images (trial since 20-Dec-2026).
     @AppStorage("tareas.caratulas") private var showCovers = true
     @State private var coversRemoved = false
+    @AppStorage("ayuda.tarjetas") private var cards = true
 
     var body: some View {
         Form {
+            #if os(iOS)
+            Section { NavigationLink("Manual y novedades") { HelpView() } }
+            #endif
             Section {
                 TextField("https://faena.example.com", text: $url)
                     .textContentType(.URL)
@@ -164,6 +168,13 @@ struct SettingsView: View {
                 }
                 if fontScale != 1 { Button("Volver al tamaño normal") { fontScale = 1 } }
             }
+
+            #if os(macOS)
+            Section("Ayuda") {
+                Toggle("Explicar un botón al dejar quieto el ratón encima", isOn: $cards)
+                    .help("A los 4 segundos sale una tarjeta con lo que dice el manual")
+            }
+            #endif
 
             Section {
                 #if os(macOS)

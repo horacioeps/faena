@@ -155,6 +155,7 @@ struct ColumnsButton: View {
         }
         .buttonStyle(.plain)
         .help("Elegir las columnas de esta lista")
+        .explains("columns")
         .popover(isPresented: $open, arrowEdge: .bottom) {
             ColumnOptions(viewKey: viewKey).environment(store).environment(\.fontScale, scale)
         }

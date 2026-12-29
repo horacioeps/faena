@@ -200,6 +200,7 @@ struct BoardColumnsButton: View {
         }
         .buttonStyle(.plain)
         .help("Ocultar, ordenar o añadir columnas")
+        .explains("board")
         .popover(isPresented: $open, arrowEdge: .bottom) {
             ScrollView { panel.padding(16) }
                 #if os(macOS)

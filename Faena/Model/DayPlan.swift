@@ -22,6 +22,8 @@ struct DayPlan: Codable, Equatable {
     var date = ""
     var items: [Item] = []
     var running: Running?
+    /// Moved to tomorrow, when they are offered again.
+    var next: [Item]?
 
     static let choices = [10, 15, 25, 30, 45, 60, 90, 120, 180]
 
@@ -50,7 +52,7 @@ extension TaskStore {
 
     /// What was left undone in the last plan, if it's from another day.
     var dayLeftovers: [DayPlan.Item] {
-        day.value.date == today ? [] : day.value.items.filter { !isDone($0) }
+        day.value.date == today ? [] : (day.value.items + (day.value.next ?? [])).filter { !isDone($0) }
     }
 
     func editDay(_ change: @escaping (inout DayPlan) -> Void) {

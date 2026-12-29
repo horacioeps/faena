@@ -25,12 +25,14 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 - **A tree and a calendar in each project:** what can be done now and what waits for another task. It is written in the note with the signs of Obsidian's Tasks plugin (🆔 and ⛔), and [Hypercoder](https://github.com/horacioeps/hypercoder) shows the same plan.
 - **A board:** To do, Next, In progress, Waiting, To review and Done, for today, for everything or for one project. Hide, reorder or add columns.
 - **A plan for the day:** tasks in order, each with a time limit, and a mode to do them one by one with a countdown.
+- **A summary of the day:** what you did, what is left and what goes to tomorrow, with a button to move it.
 - **All tasks, newest first**, with the date each one was created.
 - **Quick to move through:** keyboard shortcuts on the Mac, swipes on iPhone and iPad, several tasks at once, and a snooze sheet with a calendar.
 - **List or columns** on the Mac, with the columns you choose. Groups fold and unfold one level at a time.
 - **Filters** by tag, priority and elimination score, the same in every list.
 - **Daily notes as a queue:** each loose paragraph of your last 14 daily notes becomes a row that you can turn into a task, move to another note, snooze or delete. The same goes for one long “ideas” note.
 - **A trash** that puts a deleted line back in its note.
+- **Help inside the app:** a manual, the shortcuts and what is new. On the Mac, keep the mouse still on a button and a card explains it.
 - **Works offline:** it opens with the last copy and sends your changes when the network is back.
 - **Widget, share extension and reminders** on iPhone and iPad.
 - **Tasks from recordings and other sources:** a script of yours can send the tasks it finds in a recording, a meeting or an email, with what was said around them, and you choose which ones enter your notes.
@@ -95,11 +97,19 @@ It listens on 127.0.0.1:8770: put it behind HTTPS before using it from outside. 
 
 **2. The apps.** For iPhone and iPad you sign them yourself: copy `Config/Local.example.xcconfig` to `Config/Local.xcconfig`, put your Apple team and an identifier of your own, run `xcodegen generate` and build the Faena scheme from Xcode.
 
+## Connect Claude
+
+`server/faena_mcp.py` is an MCP server: one Python file (3.10 or later) with no dependencies. With it, a Claude Code session, or any MCP client, can find, create and change your tasks. It can't delete them.
+
+```bash
+claude mcp add --scope user faena -e FAENA_SERVER=https://faena.example.com -e FAENA_TOKEN=your-token -- python3 /path/to/faena/server/faena_mcp.py
+```
+
 ## Privacy
 
 - The apps only talk to your server, with a token kept in the Keychain. There are no accounts, analytics or third-party libraries.
 - The server keeps a copy of each note before changing it and a log of the changes, in `FAENA_DATA`.
-- AI and covers are the only things that send text elsewhere, and both are optional.
+- AI, covers and the MCP connection are the only things that send text elsewhere, and all are optional.
 
 ## Tests
 

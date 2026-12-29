@@ -16,6 +16,7 @@ struct FoldButtons: View {
                        help: several ? tr("Desplegar un nivel. Clic derecho: desplegar todo") : tr("Desplegar todo"))
             }
             .fixedSize()
+            .explains("fold")
             .contextMenu {
                 Button("Plegar todo", systemImage: "rectangle.compress.vertical") { run(tree.foldAll) }
                 Button("Desplegar todo", systemImage: "rectangle.expand.vertical") { run(tree.unfoldAll) }

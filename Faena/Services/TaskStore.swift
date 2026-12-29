@@ -264,12 +264,14 @@ final class TaskStore {
 
     let board = SharedDoc("board", BoardPrefs())
     let day = SharedDoc("day", DayPlan())
+    let summaryDoc = SharedDoc("summary", DaySummaries())
     /// The AI is preparing the plan of the day.
     var planningDay = false
 
     private func loadDocs() async {
         await board.load()
         await day.load()
+        await summaryDoc.load()
     }
 
     // MARK: - Queries

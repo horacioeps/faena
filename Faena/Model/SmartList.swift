@@ -54,6 +54,14 @@ enum SmartList: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// Its section in the manual.
+    var manual: String {
+        switch self {
+        case .priority, .inProgress, .projects: ""
+        default: rawValue
+        }
+    }
+
     /// Short explanation (the text that appears on hover).
     var explanation: String {
         switch self {

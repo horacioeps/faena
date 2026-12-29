@@ -8,6 +8,7 @@ struct DayPlanView: View {
     @AppStorage("plan.horas") private var hours = 4
     @State private var detail: TaskItem?
     @State private var picking = false
+    @State private var closing = false
 
     var body: some View {
         let items = store.dayItems
@@ -48,6 +49,12 @@ struct DayPlanView: View {
                 .frame(minWidth: 460, minHeight: 520)
                 #endif
         }
+        .sheet(isPresented: $closing) {
+            DaySummaryView().environment(\.fontScale, scale)
+                #if os(macOS)
+                .frame(minWidth: 620, minHeight: 640)
+                #endif
+        }
         .sheet(isPresented: $picking) {
             DayPicker().environment(\.fontScale, scale)
                 #if os(macOS)
@@ -76,6 +83,7 @@ struct DayPlanView: View {
                     Button { store.runDay(store.nextInDay()) } label: { Label("Empezar", systemImage: "play.fill") }
                         .buttonStyle(.borderedProminent)
                         .help("Una tarea detrás de otra, con su cuenta atrás")
+                        .explains("plan")
                 }
                 Button { picking = true } label: { Label("Añadir tareas", systemImage: "plus") }
                 Menu {
@@ -88,6 +96,9 @@ struct DayPlanView: View {
                 .fixedSize()
                 .disabled(store.planningDay)
                 .help("Elige de Hoy lo que cabe en ese tiempo, lo ordena y pone un tiempo a cada tarea")
+                Button { closing = true } label: { Label("Resumen del día", systemImage: "text.badge.checkmark") }
+                    .help("Qué has hecho, qué ha quedado y qué pasa a mañana")
+                    .explains("summary")
             }
             .labelStyle(SideBySideLabel())
             .textRole(.title)

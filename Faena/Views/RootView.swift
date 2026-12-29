@@ -25,6 +25,12 @@ struct RootView: View {
         return .list(.today)
     }
     @State private var showingSettings = false
+    #if os(macOS)
+    @Environment(\.openWindow) private var openWindow
+    #else
+    @State private var showingNews = false
+    #endif
+    @AppStorage(HelpCenter.newsKey) private var newsSeen = ""
     @State private var showingAdd = false
     @AppStorage(FontScale.key) private var fontScale = 1.0
     /// Collapsed sidebar blocks (comma-separated keys; remembered). Keys: «listas», «procesar», «mas».
@@ -78,6 +84,7 @@ struct RootView: View {
                         NavigationLink(value: Destination.dayPlan) {
                             Label {
                                 Text("Plan del día").textRole(.sidebar)
+                                    .explains("plan")
                                     .help("Las tareas de hoy en orden, con un tiempo máximo cada una, y un modo para hacerlas una a una con reloj")
                             } icon: {
                                 Image(systemName: "list.number").foregroundStyle(.secondary).textRole(.sidebar)
@@ -87,6 +94,7 @@ struct RootView: View {
                         NavigationLink(value: Destination.board) {
                             Label {
                                 Text("Tablero").textRole(.sidebar)
+                                    .explains("board")
                                     .help("Las tareas en columnas, según su estado. Se arrastran de una a otra")
                             } icon: {
                                 Image(systemName: "rectangle.split.3x1.fill").foregroundStyle(.secondary).textRole(.sidebar)
@@ -95,6 +103,7 @@ struct RootView: View {
                         NavigationLink(value: Destination.projects) {
                             Label {
                                 Text("Proyectos").textRole(.sidebar)
+                                    .explains("projects")
                                     .help("Proyectos: las notas de Obsidian con 3 tareas abiertas o más. Salen solos")
                             } icon: {
                                 Image(systemName: "folder.fill").foregroundStyle(.secondary).textRole(.sidebar)
@@ -108,6 +117,7 @@ struct RootView: View {
                     NavigationLink(value: Destination.daily) {
                         Label {
                             Text("Notas diarias").textRole(.sidebar)
+                                .explains("daily")
                                 .help("Los bloques de texto de las últimas 14 notas diarias: reescribirlos, convertirlos en tareas, llevarlos a otra nota o borrarlos")
                         } icon: {
                             Image(systemName: "note.text").foregroundStyle(.secondary).textRole(.sidebar)
@@ -122,6 +132,7 @@ struct RootView: View {
                                     Text("\(store.diaryCount)").textRole(.meta).foregroundStyle(Theme.blue).monospacedDigit()
                                 }
                             }
+                            .explains("diary")
                             .help("Los bloques de la nota «Investigación diaria»: convertirlos en tareas, posponerlos, llevarlos a otra nota o borrarlos")
                         } icon: {
                             Image(systemName: "tray.full").foregroundStyle(.secondary).textRole(.sidebar)
@@ -130,6 +141,7 @@ struct RootView: View {
                     NavigationLink(value: Destination.bookmarks) {
                         Label {
                             Text("Marcadores").textRole(.sidebar)
+                                .explains("bookmarks")
                                 .help("Los marcadores de X y LinkedIn sin procesar: convertirlos en tareas, llevarlos a una nota o borrarlos")
                         } icon: {
                             Image(systemName: "bookmark").foregroundStyle(.secondary).textRole(.sidebar)
@@ -146,6 +158,7 @@ struct RootView: View {
                                         Text("\(n)").textRole(.meta).foregroundStyle(Theme.blue).monospacedDigit()
                                     }
                                 }
+                                .explains("notices")
                                 .help("Avisos de \(topic) sin revisar: elige lo que vale y descarta el resto")
                             } icon: {
                                 Image(systemName: NotificationsView.icon(topic)).foregroundStyle(.secondary).textRole(.sidebar)
@@ -161,6 +174,7 @@ struct RootView: View {
                     NavigationLink(value: Destination.whatNow) {
                         Label {
                             Text("¿Qué hago ahora?").textRole(.sidebar)
+                                .explains("whatnow")
                                 .help("Según tu energía, tu tiempo y dónde estás, la IA elige 3 tareas y dice por qué")
                         } icon: {
                             Image(systemName: "sparkle.magnifyingglass").foregroundStyle(.secondary).textRole(.sidebar)
@@ -170,6 +184,7 @@ struct RootView: View {
                         Label {
                             HStack {
                                 Text("Revisión").textRole(.sidebar)
+                                    .explains("review")
                                     .help("Proyectos por revisar, ocultos hasta su fecha y parados; y qué traer de Algún día")
                                 if !store.reviewDue.isEmpty {
                                     Spacer()
@@ -355,12 +370,34 @@ struct RootView: View {
     private var sidebarFooter: some View {
         VStack(alignment: .leading, spacing: 4) {
             settingsRow
-            Text(AppBuild.label)
-                .textRole(.title)
-                .foregroundStyle(.secondary)
-                .textSelection(.enabled)
-                .padding(.horizontal, 14)
-                .padding(.bottom, 8)
+            Button {
+                #if os(macOS)
+                HelpCenter.shared.open(.news)
+                #else
+                HelpCenter.shared.tab = .news
+                showingNews = true
+                #endif
+            } label: {
+                HStack(spacing: 6) {
+                    Text(AppBuild.label).textRole(.title).foregroundStyle(.secondary)
+                    if newsSeen != AppBuild.version { Circle().fill(Theme.blue).frame(width: 8, height: 8) }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help("Qué hay de nuevo en esta versión")
+            .padding(.horizontal, 14)
+            .padding(.bottom, 8)
+            #if os(macOS)
+            .onAppear { HelpCenter.shared.openWindow = { [openWindow] in openWindow(id: HelpCenter.window) } }
+            #else
+            .sheet(isPresented: $showingNews) {
+                NavigationStack {
+                    HelpView().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Cerrar") { showingNews = false } } }
+                }
+                .environment(\.fontScale, FontScale.clamp(fontScale))
+            }
+            #endif
         }
     }
 
@@ -372,6 +409,7 @@ struct RootView: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
                 .help("Ajustes")
+                .explains("settings")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
@@ -390,7 +428,7 @@ struct RootView: View {
         NavigationLink(value: Destination.list(list)) {
             Label {
                 // No numbers: a clean sidebar.
-                Text(list.title).textRole(.sidebar).help(list.explanation)
+                Text(list.title).textRole(.sidebar).help(list.explanation).explains(list.manual)
             } icon: {
                 Image(systemName: list.icon).foregroundStyle(.secondary).textRole(.sidebar)
             }

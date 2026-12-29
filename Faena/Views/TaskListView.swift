@@ -322,6 +322,7 @@ struct TaskListView: View {
                 ToolbarItem {
                     Button(action: newTask) { Image(systemName: "plus") }
                         .help("Nueva tarea (Espacio o ⌘N)")
+                        .explains("new")
                 }
                 // Font size (⌘+ ⌘−) and Lista/Columnas (⇧⌘L) are in the Visualización menu.
                 #endif
@@ -436,6 +437,7 @@ struct TaskListView: View {
                 ForEach(ProjectMode.allCases, id: \.self) { m in Text(m.label).tag(m) }
             }
             .pickerStyle(.segmented).labelsHidden().fixedSize()
+            .explains("projects")
             .help("El árbol y el calendario enseñan qué tarea va antes de cuál, igual que en Hypercoder")
             .listRowSeparator(.hidden)
             .listRowInsets(rowInsets(top: 4))
@@ -779,6 +781,7 @@ struct TaskListView: View {
         }
         .menuIndicator(.hidden)
         .disabled(aiBusy)
+        .explains("group")
         .help(aiGroups == nil ? "Agrupar las tareas con IA (grupos virtuales: no cambian las notas)" : "Agrupado con IA: \(aiCriterion?.label ?? "")")
     }
 
@@ -1176,6 +1179,7 @@ struct TodayTabBar: View {
                 }
                 .buttonStyle(.plain)
                 .help(help(t))
+                .explains("tabs")
                 .accessibilityAddTraits(tab == t ? .isSelected : [])
             }
             if working > 0 {
@@ -1299,6 +1303,7 @@ struct FilterBar: View {
             }
             .buttonStyle(.plain)
             .help("Filtrar por etiqueta, prioridad o EL")
+            .explains("filters")
             .popover(isPresented: $open, arrowEdge: .bottom) {
                 options
                     .padding(16)

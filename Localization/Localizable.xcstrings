@@ -653,6 +653,23 @@
     }
    }
   },
+  "%lld pasadas a mañana.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld moved to tomorrow."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld pasadas a mañana."
+     }
+    }
+   }
+  },
   "%lld pospuestos: que vuelva ahora": {
    "extractionState": "manual",
    "localizations": {
@@ -850,6 +867,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "%lld tareas no se pudieron completar (por ejemplo, repeticiones que Faena no sabe calcular)."
+     }
+    }
+   }
+  },
+  "+%lld": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "+%lld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "+%lld"
      }
     }
    }
@@ -1126,6 +1160,23 @@
     }
    }
   },
+  "A los 4 segundos sale una tarjeta con lo que dice el manual": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "After 4 seconds, a card shows what the manual says"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A los 4 segundos sale una tarjeta con lo que dice el manual"
+     }
+    }
+   }
+  },
   "A primera hora": {
    "extractionState": "manual",
    "localizations": {
@@ -1292,6 +1343,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Abrir las tareas en un panel a la derecha (Mac e iPad)"
+     }
+    }
+   }
+  },
+  "Abrir o cerrar la tarea": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open or close the task"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrir o cerrar la tarea"
      }
     }
    }
@@ -1993,6 +2061,40 @@
     }
    }
   },
+  "Atajos": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Shortcuts"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Atajos"
+     }
+    }
+   }
+  },
+  "Atajos de teclado": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keyboard Shortcuts"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Atajos de teclado"
+     }
+    }
+   }
+  },
   "Automático": {
    "extractionState": "manual",
    "localizations": {
@@ -2074,6 +2176,40 @@
      "stringUnit": {
       "state": "translated",
       "value": "Ayer"
+     }
+    }
+   }
+  },
+  "Ayuda": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Help"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ayuda"
+     }
+    }
+   }
+  },
+  "Ayuda de Faena": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Faena Help"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ayuda de Faena"
      }
     }
    }
@@ -2549,6 +2685,23 @@
     }
    }
   },
+  "Buscar en el manual": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search the manual"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar en el manual"
+     }
+    }
+   }
+  },
   "Buscar en los bloques": {
    "extractionState": "manual",
    "localizations": {
@@ -2957,6 +3110,40 @@
     }
    }
   },
+  "Cambia su fecha de inicio a mañana. La fecha límite no cambia": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Changes their start date to tomorrow. The deadline stays the same"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambia su fecha de inicio a mañana. La fecha límite no cambia"
+     }
+    }
+   }
+  },
+  "Cambiar de tarea": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Move between tasks"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambiar de tarea"
+     }
+    }
+   }
+  },
   "Cambiar el nombre": {
    "extractionState": "manual",
    "localizations": {
@@ -3169,6 +3356,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Cerrar el panel (Esc)"
+     }
+    }
+   }
+  },
+  "Cerrar o quitar la selección": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Close or clear the selection"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cerrar o quitar la selección"
      }
     }
    }
@@ -3525,6 +3729,23 @@
     }
    }
   },
+  "Completar o reabrir": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Complete or reopen"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Completar o reabrir"
+     }
+    }
+   }
+  },
   "Con algo nuevo en 3 meses": {
    "extractionState": "manual",
    "localizations": {
@@ -3555,6 +3776,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Con el filtro de arriba se ven %lld de las %lld tareas de la lista"
+     }
+    }
+   }
+  },
+  "Con la tarea elegida": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "With a task selected"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con la tarea elegida"
      }
     }
    }
@@ -4511,6 +4749,40 @@
     }
    }
   },
+  "El día anterior": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Previous day"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El día anterior"
+     }
+    }
+   }
+  },
+  "El día siguiente": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Next day"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El día siguiente"
+     }
+    }
+   }
+  },
   "El evento lleva un enlace a la nota de Obsidian de la tarea.": {
    "extractionState": "manual",
    "localizations": {
@@ -4630,6 +4902,23 @@
     }
    }
   },
+  "Elegir cuándo: abre la tarea": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose when: opens the task"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elegir cuándo: abre la tarea"
+     }
+    }
+   }
+  },
   "Elegir fecha…": {
    "extractionState": "manual",
    "localizations": {
@@ -4677,6 +4966,57 @@
      "stringUnit": {
       "state": "translated",
       "value": "Elegir otra nota o carpeta"
+     }
+    }
+   }
+  },
+  "Elegir todas las que se ven": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Select all in view"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elegir todas las que se ven"
+     }
+    }
+   }
+  },
+  "Elegir una opción": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pick an option"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elegir una opción"
+     }
+    }
+   }
+  },
+  "Elegir varias": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Select several"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elegir varias"
      }
     }
    }
@@ -5050,6 +5390,23 @@
     }
    }
   },
+  "En cualquier app": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In any app"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En cualquier app"
+     }
+    }
+   }
+  },
   "En cualquier momento": {
    "extractionState": "manual",
    "localizations": {
@@ -5182,6 +5539,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "En revisión (parados)"
+     }
+    }
+   }
+  },
+  "En una lista": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "In a list"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "En una lista"
      }
     }
    }
@@ -5322,6 +5696,23 @@
     }
    }
   },
+  "Escribiendo…": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Writing…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escribiendo…"
+     }
+    }
+   }
+  },
   "Escribir": {
    "extractionState": "manual",
    "localizations": {
@@ -5335,6 +5726,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Escribir"
+     }
+    }
+   }
+  },
+  "Escribir el resumen con IA": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Write the summary with AI"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escribir el resumen con IA"
      }
     }
    }
@@ -5356,6 +5764,23 @@
     }
    }
   },
+  "Escribir una tarea nueva": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Write a new task"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escribir una tarea nueva"
+     }
+    }
+   }
+  },
   "Escribirlo en las notas": {
    "extractionState": "manual",
    "localizations": {
@@ -5369,6 +5794,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Escribirlo en las notas"
+     }
+    }
+   }
+  },
+  "Escribirlo otra vez": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Write it again"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escribirlo otra vez"
      }
     }
    }
@@ -5441,6 +5883,23 @@
     }
    }
   },
+  "Espacio o ⌘N": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Space or ⌘N"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Espacio o ⌘N"
+     }
+    }
+   }
+  },
   "Espera a otra. Un clic la completa": {
    "extractionState": "manual",
    "localizations": {
@@ -5505,6 +5964,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Esta lista"
+     }
+    }
+   }
+  },
+  "Esta lista de atajos": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "This list of shortcuts"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Esta lista de atajos"
      }
     }
    }
@@ -5726,6 +6202,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Eventos del calendario arriba de Hoy"
+     }
+    }
+   }
+  },
+  "Explicar un botón al dejar quieto el ratón encima": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Explain a button when the mouse stays still on it"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Explicar un botón al dejar quieto el ratón encima"
      }
     }
    }
@@ -6456,6 +6949,23 @@
     }
    }
   },
+  "Intro": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Return"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Intro"
+     }
+    }
+   }
+  },
   "Invertir orden (ahora ↑)": {
    "extractionState": "manual",
    "localizations": {
@@ -7017,6 +7527,23 @@
     }
    }
   },
+  "Leer más en el manual ›": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Read more in the manual ›"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Leer más en el manual ›"
+     }
+    }
+   }
+  },
   "Letra": {
    "extractionState": "manual",
    "localizations": {
@@ -7047,6 +7574,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Letra más grande"
+     }
+    }
+   }
+  },
+  "Letra más grande, más pequeña, normal": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Larger, smaller or normal text"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Letra más grande, más pequeña, normal"
      }
     }
    }
@@ -7098,6 +7642,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Lista"
+     }
+    }
+   }
+  },
+  "Lista o columnas": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "List or columns"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Lista o columnas"
      }
     }
    }
@@ -7336,6 +7897,57 @@
      "stringUnit": {
       "state": "translated",
       "value": "Límite: %@"
+     }
+    }
+   }
+  },
+  "Manual": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manual"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manual"
+     }
+    }
+   }
+  },
+  "Manual de Faena": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Faena Manual"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manual de Faena"
+     }
+    }
+   }
+  },
+  "Manual y novedades": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manual and what’s new"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Manual y novedades"
      }
     }
    }
@@ -7602,6 +8214,23 @@
     }
    }
   },
+  "Mover a otra nota": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Move to another note"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mover a otra nota"
+     }
+    }
+   }
+  },
   "Mover a otro proyecto o nota… (⌘⇧M)": {
    "extractionState": "manual",
    "localizations": {
@@ -7840,6 +8469,23 @@
     }
    }
   },
+  "Nada con esas palabras.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nothing with those words."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nada con esas palabras."
+     }
+    }
+   }
+  },
   "Nada con estos filtros": {
    "extractionState": "manual",
    "localizations": {
@@ -7853,6 +8499,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Nada con estos filtros"
+     }
+    }
+   }
+  },
+  "Nada con fecha de mañana.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nothing dated tomorrow."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nada con fecha de mañana."
      }
     }
    }
@@ -7925,6 +8588,23 @@
     }
    }
   },
+  "Nada: ni en el plan del día ni en marcha.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nothing: neither in the day plan nor in progress."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nada: ni en el plan del día ni en marcha."
+     }
+    }
+   }
+  },
   "Ninguna": {
    "extractionState": "manual",
    "localizations": {
@@ -7938,6 +8618,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Ninguna"
+     }
+    }
+   }
+  },
+  "Ninguna tarea completada.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No tasks completed."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ninguna tarea completada."
      }
     }
    }
@@ -9064,6 +9761,23 @@
     }
    }
   },
+  "Novedades": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "What’s New"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Novedades"
+     }
+    }
+   }
+  },
   "Nueva etiqueta (sin #)": {
    "extractionState": "manual",
    "localizations": {
@@ -9761,6 +10475,40 @@
     }
    }
   },
+  "Pasada a mañana.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Moved to tomorrow."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pasada a mañana."
+     }
+    }
+   }
+  },
+  "Pasar %lld a mañana": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Move %lld to tomorrow"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pasar %lld a mañana"
+     }
+    }
+   }
+  },
   "Pasar a la siguiente": {
    "extractionState": "manual",
    "localizations": {
@@ -10301,6 +11049,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Prioridad más baja primero"
+     }
+    }
+   }
+  },
+  "Prioridad, de la máxima a la mínima": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Priority, from highest to lowest"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Prioridad, de la máxima a la mínima"
      }
     }
    }
@@ -11230,6 +11995,40 @@
     }
    }
   },
+  "Qué has hecho, qué ha quedado y qué pasa a mañana": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "What you did, what is left and what goes to tomorrow"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Qué has hecho, qué ha quedado y qué pasa a mañana"
+     }
+    }
+   }
+  },
+  "Qué hay de nuevo en esta versión": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "What is new in this version"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Qué hay de nuevo en esta versión"
+     }
+    }
+   }
+  },
   "Qué tareas salen en el tablero": {
    "extractionState": "manual",
    "localizations": {
@@ -11634,6 +12433,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Resumen de la IA. Para quitarlo: «···»"
+     }
+    }
+   }
+  },
+  "Resumen del día": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Day summary"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Resumen del día"
      }
     }
    }
@@ -12335,6 +13151,23 @@
     }
    }
   },
+  "Sin hacer": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Not done"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin hacer"
+     }
+    }
+   }
+  },
   "Sin internet": {
    "extractionState": "manual",
    "localizations": {
@@ -12814,6 +13647,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Tarea de Faena · nota de Obsidian: %@"
+     }
+    }
+   }
+  },
+  "Tarea nueva": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "New task"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tarea nueva"
      }
     }
    }
@@ -13629,6 +14479,23 @@
     }
    }
   },
+  "Ventana": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Window"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ventana"
+     }
+    }
+   }
+  },
   "Ver 10 líneas de la nota por arriba y por abajo de la tarea": {
    "extractionState": "manual",
    "localizations": {
@@ -14016,6 +14883,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Volver al tamaño normal"
+     }
+    }
+   }
+  },
+  "Y %lld más, en Próximo.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "And %lld more, in Upcoming."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Y %lld más, en Próximo."
      }
     }
    }
@@ -15030,6 +15914,74 @@
      "stringUnit": {
       "state": "translated",
       "value": "→ principio de «Investigación diaria», con #%@"
+     }
+    }
+   }
+  },
+  "⇧clic o ⌘clic": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "⇧click or ⌘click"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "⇧clic o ⌘clic"
+     }
+    }
+   }
+  },
+  "⌃⌥Espacio": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "⌃⌥Space"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "⌃⌥Espacio"
+     }
+    }
+   }
+  },
+  "⌘B o B": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "⌘B or B"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "⌘B o B"
+     }
+    }
+   }
+  },
+  "⌘coma": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "⌘comma"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "⌘coma"
      }
     }
    }

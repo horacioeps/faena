@@ -337,6 +337,38 @@ class VaultHTTPTests(unittest.TestCase):
         self.assertEqual(self.call("PUT", "/docs/day", {"data": None, "rev": 1})[0], 400)
         self.assertEqual(self.call("GET", "/docs/../el")[0], 400)
 
+    def test_mcp(self):
+        import faena_mcp as mcp
+        os.environ["FAENA_SERVER"], os.environ["FAENA_TOKEN"] = self.base, "secreto"
+        self.addCleanup(lambda: [os.environ.pop(k, None) for k in ("FAENA_SERVER", "FAENA_TOKEN")])
+
+        def use(name, bad=False, **args):
+            r = mcp.answer({"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": name, "arguments": args}})["result"]
+            self.assertEqual(r["isError"], bad, r)
+            return r["content"][0]["text"] if bad else json.loads(r["content"][0]["text"])
+
+        self.assertEqual(mcp.answer({"id": 0, "method": "initialize", "params": {}})["result"]["serverInfo"]["name"], "faena")
+        self.assertIsNone(mcp.answer({"method": "notifications/initialized"}))
+        t = use("search_tasks", text="llamar marta")["tasks"][0]
+        self.assertEqual((t["text"], t["priority"]), ("Llamar a Marta #work", "high"))
+        self.assertIn("Texto suelto", use("get_task", id=t["id"])["context"])
+        self.assertEqual(use("update_task", id=t["id"], due="2026-12-31", priority="none")["due"], "2026-12-31")
+        self.assertIn("YYYY-MM-DD", use("update_task", bad=True, id=t["id"], due="mañana"))
+        self.assertEqual(use("add_to_day_plan", id=t["id"], minutes=45)["plan"][0]["minutes"], 45)
+        self.assertTrue(use("add_to_day_plan", id=t["id"])["already"])
+        self.assertEqual(use("set_status", id=t["id"], status="waiting")["column"], "waiting")
+        self.assertEqual(use("set_status", id=t["id"], status="doing")["status"], "in progress")
+        self.assertIn("There are", use("set_status", bad=True, id=t["id"], status="nada"))
+        new = use("create_task", text="Nueva por MCP", note="Inbox/Proyecto.md", priority="low")
+        self.assertEqual(new["note"], "Inbox/Proyecto.md")
+        self.assertIn("no note", use("create_task", bad=True, text="x", note="Inbox/No está.md"))
+        self.assertFalse((self.root / "Inbox" / "No está.md").exists())
+        use("set_status", id=new["id"], status="done")
+        self.assertIn("Nueva por MCP", [x["text"] for x in use("done_tasks")["tasks"]])
+        self.assertIn("Missing", use("get_task", bad=True))
+        self.assertTrue(use("list_projects")["projects"])
+        self.assertNotIn("secreto", json.dumps(use("list_tasks", list="all")))
+
     def test_project_prefs(self):
         note = self.call("GET", "/tasks")[1]["tasks"][0]["path"]
         s = self.call("GET", "/structure")[1]
