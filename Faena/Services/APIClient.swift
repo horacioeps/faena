@@ -115,6 +115,14 @@ struct APIClient {
         return try JSONDecoder().decode(BulkResult.self, from: data)
     }
 
+    /// What waits for what, and dates (`start`, `due`): the server writes all of it or nothing.
+    func plan(_ items: [[String: Any]]) async throws -> [TaskItem] {
+        struct Saved: Decodable { var tasks: [TaskItem] }
+        let body = try JSONSerialization.data(withJSONObject: ["items": items])
+        let (data, _) = try await send(request("tasks/plan", method: "POST", body: body))
+        return try JSONDecoder().decode(Saved.self, from: data).tasks
+    }
+
     // MARK: - Delete and trash
 
     /// Removes the task line and its notes from the note (and its subtasks if `subtasks`). Without `subtasks`, if the
@@ -216,6 +224,26 @@ struct APIClient {
     func saveClasses(_ items: [String: TaskClass], by: String) async throws {
         struct Body: Encodable { var by: String; var items: [String: TaskClass] }
         _ = try await send(request("tasks/class", method: "POST", body: try JSONEncoder().encode(Body(by: by, items: items))))
+    }
+
+    func projects() async throws -> ProjectPrefs {
+        try JSONDecoder().decode(ProjectPrefs.self, from: try await send(request("projects")).0)
+    }
+
+    /// Only the fields given change. An empty name goes back to the note's.
+    func setProject(_ path: String, pinned: Bool?, hidden: Bool?, name: String?) async throws -> ProjectPrefs {
+        var b: [String: Any] = ["path": path]
+        if let pinned { b["pinned"] = pinned }
+        if let hidden { b["hidden"] = hidden }
+        if let name { b["name"] = name }
+        let (data, _) = try await send(request("projects", method: "POST", body: try JSONSerialization.data(withJSONObject: b)))
+        return try JSONDecoder().decode(ProjectPrefs.self, from: data)
+    }
+
+    /// Loose task id → note of its project (empty = none).
+    func saveTaskProjects(_ items: [String: String], by: String) async throws {
+        let body = try JSONSerialization.data(withJSONObject: ["items": items, "by": by])
+        _ = try await send(request("tasks/project", method: "POST", body: body))
     }
 
     /// Classes of the note blocks: the server's bloques.json.

@@ -18,6 +18,8 @@ struct TaskRow: View {
     @Environment(TaskStore.self) private var store
     @Environment(\.openURL) private var openURL
     @Environment(\.fontScale) private var scale
+    @Environment(\.viewKey) private var viewKey
+    @Environment(\.columnLayout) private var columnLayout
     @AppStorage("tareas.resumenes") private var showSummaries = true
     @AppStorage("tareas.caratulas") private var showCovers = true
     @State private var hovering = false
@@ -111,7 +113,7 @@ struct TaskRow: View {
     /// EL only shows if it's high or if you're viewing by EL (sort or filter).
     private var showsEL: Bool {
         guard let el = task.el else { return false }
-        return el >= 80 || store.sortKey == .el || !store.elFilter.isEmpty
+        return el >= 80 || store.sort(in: viewKey).key == .el || !store.elFilter.isEmpty
     }
 
     private var hasStatus: Bool {
@@ -160,7 +162,7 @@ struct TaskRow: View {
 
     #if os(macOS)
     private var columnsBody: some View {
-        let layout = store.columns
+        let layout = columnLayout
         return HStack(alignment: .firstTextBaseline, spacing: 0) {
             CheckBox(status: task.status, priority: task.priority) { store.toggleComplete(task) }
                 .frame(width: ColumnMetrics.check * scale, alignment: .leading)
@@ -205,7 +207,10 @@ struct TaskRow: View {
         case .scheduled:
             if let s = task.scheduled { dateText(s, .secondary).help("Programada para \(Day.label(s))") }
         case .created:
-            if let s = task.created { dateText(s, .secondary).help("Creada el \(Day.label(s)) (➕ en la nota)") }
+            if let s = task.addedLabel(today: store.today) {
+                Text(s).textRole(.meta).monospacedDigit().lineLimit(1).help(task.addedHelp)
+                    .foregroundStyle(task.addedIsApprox ? Color.secondary.opacity(0.75) : .secondary)
+            }
         case .note:
             noteLink
         case .tags:
@@ -331,22 +336,24 @@ struct TaskRow: View {
 
     private var hasDates: Bool {
         task.due != nil || task.reminder != nil || (task.whenDate.map { $0 > store.today } ?? false)
-            || task.isRecurring || !task.children.isEmpty || (store.showCreated && task.created != nil)
-            || store.sortKey.isDate
+            || task.isRecurring || !task.children.isEmpty || (store.showCreated && task.addedDate != nil)
+            || store.sort(in: viewKey).key.isDate
     }
 
     /// Dates and alerts, in gray; the deadline in red when it's pressing (as in Things).
     private var dates: some View {
         HStack(spacing: 8) {
-            let key = store.sortKey
-            if key.isDate {
+            let key = store.sort(in: viewKey).key
+            if key == .created, let c = task.addedLabel(today: store.today) {
+                chip(key.icon, c, Theme.blue).help(task.addedHelp)
+            } else if key.isDate {
                 // When sorting by a date, that date always shows, in blue (and «sin fecha» if there is none).
                 let v = key.dateValue(task)
                 chip(key.icon, v.map(Day.label) ?? tr("sin fecha"), v == nil ? Color.secondary.opacity(0.6) : Theme.blue)
                     .help(v.map { "\(key.plainLabel): \(Day.label($0)). Es el dato por el que ordenas" } ?? "No tiene \(key.plainLabel.lowercased()): por eso va al final")
             }
-            if store.showCreated, key != .created, let c = task.created {
-                chip("plus.circle", Day.label(c), .secondary).help("Creada el \(Day.label(c)) (➕ en la nota)")
+            if store.showCreated, key != .created, let c = task.addedLabel(today: store.today) {
+                chip("plus.circle", c, .secondary).help(task.addedHelp)
             }
             if key != .start, key != .scheduled, let when = task.whenDate, when > store.today, when != task.due {
                 chip("calendar", Day.label(when), .secondary).help("Empieza \(Day.label(when)): ese día pasa a Hoy")

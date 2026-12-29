@@ -100,7 +100,7 @@ struct TaskDetailView: View {
                     LabeledContent("Nota", value: t.note)
                     if let h = t.heading { LabeledContent("Sección", value: h) }
                     LabeledContent("Carpeta", value: t.folder)
-                    if let c = t.created { LabeledContent("➕ Creada", value: Day.label(c)) }
+                    if let c = t.addedLabel(today: store.today) { LabeledContent("➕ Creada", value: c) }
                     Text(t.raw.trimmingCharacters(in: .whitespaces))
                         .font(.caption.monospaced())
                         .foregroundStyle(.secondary)

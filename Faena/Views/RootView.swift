@@ -14,19 +14,18 @@ struct RootView: View {
             if key == "marcadores" { return .bookmarks }
             if key.hasPrefix("notif:") { return .notifications(String(key.dropFirst(6))) }
             if key == "diarias" { return .daily }
+            if key == "proyectos" { return .projects }
+            if key.hasPrefix("proyecto:") { return .project(String(key.dropFirst(9))) }
             if key == "investigacion" { return .diary }
             return .node(key)
         }
         #endif
         return .list(.today)
     }
-    @State private var editing: NodeEditor.Mode?
-    @State private var deleting: StructureNode?
     @State private var showingSettings = false
     @State private var showingAdd = false
     @AppStorage(FontScale.key) private var fontScale = 1.0
-    /// Collapsed sidebar blocks (comma-separated keys; remembered). Keys: «listas», «procesar», «mas» and each area's
-    /// key.
+    /// Collapsed sidebar blocks (comma-separated keys; remembered). Keys: «listas», «procesar», «mas».
     @AppStorage("sidebar.plegados") private var foldedRaw = "mas"
 
     private func isFolded(_ key: String) -> Bool { foldedRaw.split(separator: ",").contains { $0 == key } }
@@ -61,14 +60,28 @@ struct RootView: View {
         .padding(.top, 14)
     }
 
+    /// An open project keeps «Proyectos» marked in the sidebar.
+    private var sidebarSelection: Binding<Destination?> {
+        Binding(get: { if case .project = selection { return .projects } else { return selection } }, set: { selection = $0 })
+    }
+
     var body: some View {
         NavigationSplitView {
-            List(selection: $selection) {
+            List(selection: sidebarSelection) {
                 // Three groups: the everyday lists, what needs processing and «Más» (collapsible).
                 Section {
                     if !isFolded("listas") {
                         sidebarRow(.inbox)
-                        ForEach([SmartList.today, .upcoming, .anytime, .someday]) { sidebarRow($0) }
+                        ForEach([SmartList.today, .upcoming, .anytime, .someday, .all]) { sidebarRow($0) }
+                        NavigationLink(value: Destination.projects) {
+                            Label {
+                                Text("Proyectos").textRole(.sidebar)
+                                    .help("Proyectos: las notas de Obsidian con 3 tareas abiertas o más. Salen solos")
+                            } icon: {
+                                Image(systemName: "folder.fill").foregroundStyle(.secondary).textRole(.sidebar)
+                            }
+                        }
+                        sidebarRow(.logbook)
                     }
                 } header: { blockHeader(tr("Listas"), "listas") }
                 Section {
@@ -148,17 +161,8 @@ struct RootView: View {
                             Image(systemName: "binoculars.fill").foregroundStyle(.secondary).textRole(.sidebar)
                         }
                     }
-                    sidebarRow(.logbook)
                     }
                 } header: { blockHeader(tr("Más"), "mas") }
-                // Areas and, under each one, its projects and subprojects. The area's arrow folds the block.
-                ForEach(store.structure.items) { area in
-                    Section {
-                        ForEach(StructureNode.subtree(area).filter { n in
-                            !store.hiddenNodes.contains { $0.key == n.key } && (n.key == area.key || !isFolded(area.key))
-                        }) { node in nodeRow(node, foldKey: node.key == area.key ? area.key : nil) }
-                    } header: { Color.clear.frame(height: 14) }
-                }
             }
             .navigationTitle("Faena")
             #if os(macOS)
@@ -176,7 +180,7 @@ struct RootView: View {
                 VStack(spacing: 0) {
                     Divider()
                     statusBar
-                    newListBar
+                    sidebarFooter
                 }
                 .background(footerBackground)
             }
@@ -191,6 +195,8 @@ struct RootView: View {
             } else if selection == .bookmarks {
                 DailyNotesView(source: .bookmarks, selection: $selection)
                     .id("bookmarks")
+            } else if selection == .projects {
+                ProjectsView(selection: $selection)
             } else if selection == .whatNow {
                 WhatNowView(selection: $selection)
             } else if selection == .review {
@@ -214,6 +220,7 @@ struct RootView: View {
             case "notificaciones": selection = .notifications(parts.count > 1 ? parts[1] : store.notificationTopics.first ?? "")
             case "marcadores": selection = .bookmarks
             case "diarias": selection = .daily
+            case "proyectos": selection = .projects
             case "investigacion": selection = .diary
             default: if let l = parts.first.flatMap(SmartList.init(rawValue:)) { selection = .list(l) }
             }
@@ -226,26 +233,6 @@ struct RootView: View {
             QuickAddView(target: quickAddTarget)
                 .presentationDetents([.medium, .large])
                 .environment(\.fontScale, FontScale.clamp(fontScale))
-        }
-        .sheet(item: $editing) { mode in
-            NavigationStack {
-                NodeEditor(mode: mode) { newKey in if let newKey { selection = .node(newKey) } }
-            }
-            .environment(\.fontScale, FontScale.clamp(fontScale))
-            #if os(macOS)
-            .frame(minWidth: 460, minHeight: 420)
-            #endif
-        }
-        .confirmationDialog("¿Quitar «\(deleting?.name ?? "")» de Faena?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
-            Button("Quitar", role: .destructive) {
-                if let node = deleting {
-                    if case .node(let k) = selection, store.structure.isDescendant(k, of: node.key) { selection = .list(.today) }
-                    Task { await store.saveStructure(store.structure.removing(node.key).0) }
-                }
-                deleting = nil
-            }
-        } message: {
-            Text("Se quita de la lista de áreas y proyectos con todo lo que cuelga de él. Las notas y las tareas de Obsidian no se tocan.")
         }
         .confirmationDialog("¿Borrar «\(store.deleteRequest?.title ?? "")» de la nota?",
                             isPresented: Binding(get: { store.deleteRequest != nil }, set: { if !$0 { store.deleteRequest = nil } }),
@@ -304,54 +291,15 @@ struct RootView: View {
 
     /// In an area or project with its own note, the + button creates the task in that note.
     private var quickAddTarget: StructureNode? {
+        if case .project(let path) = selection { return store.projectNode(path) }
         guard case .node(let key) = selection, let node = store.structure.node(key),
               node.link?.type == .note, node.path != nil else { return nil }
         return node
     }
 
-    private func nodeRow(_ node: StructureNode, foldKey: String? = nil) -> some View {
-        NavigationLink(value: Destination.node(node.key)) {
-            Label {
-                HStack(spacing: 6) {
-                    Text(node.name)
-                        .textRole(.sidebar, weight: node.isArea ? .bold : .medium)
-                        .lineLimit(1)
-                        .help(nodeHelp(node))
-                    Spacer()
-                    if let foldKey { foldChevron(foldKey) }
-                }
-            } icon: {
-                NodeIcon(node: node).textRole(.sidebar)
-            }
-            .padding(.leading, CGFloat(max(node.depth - 1, 0)) * 14)
-        }
-        .contextMenu { nodeMenu(node) }
-        .draggable("faena-node:" + node.key)
-        .dropDestination(for: String.self) { items, _ in drop(items, on: .node(node.key)) }
-    }
-
-    /// Drop on the sidebar, as in Things: a task on Hoy, Algún día, Registro… or on a project (it moves to its note); a
-    /// project on another (it becomes its child).
+    /// Drop a task on a sidebar list, as in Things: Hoy, Algún día, Completadas…
     private func drop(_ items: [String], on target: Destination) -> Bool {
         guard let item = items.first else { return false }
-        if item.hasPrefix("faena-node:") {
-            let key = String(item.dropFirst(11))
-            guard case .node(let parent) = target, !store.structure.isDescendant(parent, of: key),
-                  let (rest, moved) = Optional(store.structure.removing(key)), let moved else { return false }
-            Task { await store.saveStructure(rest.inserting(moved, under: parent)) }
-            return true
-        }
-        if item.hasPrefix("faena-block:") {
-            // A block from a daily note dropped on an area or project: it goes to its note (at the end) or to a new note
-            // in its folder.
-            guard case .node(let key) = target, let n = store.structure.node(key), let b = store.block(id: String(item.dropFirst(12))),
-                  let dest = store.target(for: n) else {
-                store.message = tr("Suelta el bloque en un área o proyecto con nota o carpeta asociada.")
-                return false
-            }
-            Task { await store.moveBlock(b, to: dest) }
-            return true
-        }
         guard item.hasPrefix("faena-task:"), let t = store.task(id: String(item.dropFirst(11))) else { return false }
         switch target {
         case .list(.today): store.setWhen(t, Day.today)
@@ -360,46 +308,12 @@ struct RootView: View {
         case .list(.someday): store.setSomeday(t, true)
         case .list(.logbook): if t.isOpen { store.toggleComplete(t) }
         case .list(.inProgress): store.apply(t, TaskChanges(status: "/"))
-        case .node(let key):
-            guard let n = store.structure.node(key), n.link?.type == .note, let path = n.path else {
-                store.message = tr("Ese área o proyecto no tiene una nota asociada: edítalo para elegirla.")
-                return false
-            }
-            Task { await store.move(t, to: path) }
         default: return false
         }
         return true
     }
 
-    private func nodeHelp(_ n: StructureNode) -> String {
-        var s = n.isArea ? tr("Área «\(n.name)»") : tr("Proyecto «\(n.name)»")
-        if let link = n.link { s += " · \(link.type == .note ? tr("nota") : tr("carpeta")) \(link.target)" } else { s += tr(" · sin nota asociada") }
-        if !n.isArea, let o = n.open, let d = n.done { s += tr(" · \(d) hechas de \(o + d)") }
-        return s + tr(". Clic derecho: editar, subir, bajar, quitar")
-    }
-
-    @ViewBuilder private func nodeMenu(_ node: StructureNode) -> some View {
-        Button("Editar…", systemImage: "pencil") { editing = .edit(node.key) }
-        Button(node.isArea ? "Nuevo proyecto en esta área…" : "Nuevo subproyecto…", systemImage: "plus") { editing = .new(parent: node.key) }
-        if let path = node.path, node.link?.type == .note {
-            OpenNoteButton(path: path)
-        }
-        if !node.isArea {
-            Divider()
-            Menu("Revisar…", systemImage: "binoculars") { ReviewMenuItems(node: node) }
-            Button(node.paused == true ? "Relanzar" : "Parar (en revisión)", systemImage: "pause.circle") {
-                let on = node.paused != true
-                Task { await store.setPaused(node, on) }
-            }
-        }
-        Divider()
-        Button("Subir", systemImage: "arrow.up") { Task { await store.saveStructure(store.structure.moving(node.key, by: -1)) } }
-        Button("Bajar", systemImage: "arrow.down") { Task { await store.saveStructure(store.structure.moving(node.key, by: 1)) } }
-        Divider()
-        Button("Quitar de Faena…", systemImage: "trash", role: .destructive) { deleting = node }
-    }
-
-    /// Bottom of the sidebar: «+ Nueva lista» and the version with its build date.
+    /// Bottom of the sidebar: the settings and the version with its build date.
     private var footerBackground: Color {
         #if os(macOS)
         Color(nsColor: .windowBackgroundColor)
@@ -408,9 +322,9 @@ struct RootView: View {
         #endif
     }
 
-    private var newListBar: some View {
+    private var sidebarFooter: some View {
         VStack(alignment: .leading, spacing: 4) {
-            newListRow
+            settingsRow
             Text(AppBuild.label)
                 .textRole(.title)
                 .foregroundStyle(.secondary)
@@ -420,32 +334,21 @@ struct RootView: View {
         }
     }
 
-    /// «+ Nueva lista», as in Things.
-    private var newListRow: some View {
+    @ViewBuilder private var settingsRow: some View {
+        #if os(macOS)
         HStack {
-            Menu {
-                Button("Nueva área", systemImage: "cube") { editing = .new(parent: nil) }
-                Button("Nuevo proyecto", systemImage: "circle.circle") { editing = .new(parent: store.structure.items.first?.key ?? "") }
-                    .disabled(store.structure.items.isEmpty)
-            } label: {
-                Label("Nueva lista", systemImage: "plus").textRole(.sidebar).foregroundStyle(Theme.blue)
-            }
-            // Borderless button style: with .borderlessButton, the Mac uses its small font and ignores .textRole.
-            .menuStyle(.button)
-            .buttonStyle(.plain)
-            .menuIndicator(.hidden)
-            .fixedSize()
             Spacer()
-            #if os(macOS)
             SettingsLink { Image(systemName: "slider.horizontal.3").textRole(.sidebar) }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
                 .help("Ajustes")
-            #endif
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .disabled(!store.isConfigured)
+        #else
+        Color.clear.frame(height: 6)
+        #endif
     }
 
     private func sidebarRow(_ list: SmartList) -> some View {

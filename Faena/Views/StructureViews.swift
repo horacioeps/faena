@@ -4,12 +4,32 @@ import SwiftUI
 enum Destination: Hashable {
     case list(SmartList)
     case node(String)  // area or project key
+    case projects      // the notes with open tasks
+    case project(String)  // one of them, by its path; empty = loose tasks without a project
     case daily         // blocks from the latest daily notes
     case diary         // blocks from the «Investigación diaria» note
     case bookmarks     // unprocessed X and LinkedIn bookmarks
     case whatNow       // What do I do now?
     case review        // projects to review, stalled ones and Someday
     case notifications(String)   // notices for a topic from your scripts
+}
+
+extension Destination {
+    /// Name under which a list keeps its columns. All the projects share theirs, and so do all the areas.
+    var viewKey: String {
+        switch self {
+        case .list(let l): l.rawValue
+        case .project: "project"
+        case .node: "node"
+        default: "general"
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// The list being shown (`Destination.viewKey`) and its columns, already fitted to the window.
+    @Entry var viewKey = "general"
+    @Entry var columnLayout = ColumnLayout.standard
 }
 
 extension StructureNode {

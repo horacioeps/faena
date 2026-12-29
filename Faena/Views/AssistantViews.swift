@@ -115,7 +115,7 @@ struct ReviewView: View {
             FoldButtons(tree: foldTree) { folded = folded.subtracting($0.open).union($0.close) }
                 .listRowSeparator(.hidden)
 
-            section(tr("Toca revisar"), store.reviewDue, empty: tr("Ningún proyecto pide revisión hoy. Pon una fecha con clic derecho en un proyecto → Revisar.")) { n in
+            section(tr("Toca revisar"), store.reviewDue, empty: tr("Ningún proyecto pide revisión hoy. Pon una fecha en Proyectos, con clic derecho en uno fijado → Revisar.")) { n in
                 Text("Tocaba \(Day.label(n.review ?? ""))").textRole(.meta).foregroundStyle(Theme.red)
                 reviewMenu(n, title: tr("Revisado, volver…"))
                 pauseButton(n)

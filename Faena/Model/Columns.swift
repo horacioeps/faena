@@ -58,7 +58,8 @@ enum TaskColumn: String, Codable, CaseIterable, Identifiable {
         case .title: 0
         case .el: 58
         case .priority: 76
-        case .due, .start, .scheduled, .created: 104
+        case .due, .start, .scheduled: 104
+        case .created: 136       // date and time
         case .note: 170
         case .tags: 150
         }
@@ -70,14 +71,15 @@ enum TaskColumn: String, Codable, CaseIterable, Identifiable {
         case .title: 0...0
         case .el: 52...72
         case .priority: 76...96
-        case .due, .start, .scheduled, .created: 92...130
+        case .due, .start, .scheduled: 92...130
+        case .created: 120...180
         case .note: 90...230
         case .tags: 90...260
         }
     }
 }
 
-/// Order, widths and visible columns. A single one for all lists: what you change in one folder applies to the others.
+/// Order, widths and visible columns. There is a general one; a list in which you change something gets its own.
 struct ColumnLayout: Codable, Equatable {
     var order: [TaskColumn]
     var hidden: Set<TaskColumn>
@@ -85,8 +87,8 @@ struct ColumnLayout: Codable, Equatable {
     var widths: [String: CGFloat] = [:]
 
     static let standard = ColumnLayout(
-        order: [.title, .el, .priority, .due, .note, .start, .scheduled, .created, .tags],
-        hidden: [.start, .scheduled, .created, .tags])
+        order: [.title, .el, .priority, .due, .note, .start, .scheduled, .tags, .created],
+        hidden: [.start, .scheduled, .tags])
 
     var visible: [TaskColumn] { order.filter { $0 == .title || !hidden.contains($0) } }
 
@@ -117,7 +119,28 @@ struct ColumnLayout: Codable, Equatable {
         return (v.firstIndex(of: c) ?? 0) > (v.firstIndex(of: .title) ?? 0)
     }
 
+    /// If it doesn't fit in `space` (points at normal font size), «Nota» narrows; `nil` = not even then.
+    func fitting(_ space: CGFloat) -> ColumnLayout? {
+        let missing = visible.filter { $0 != .title }.reduce(ColumnMetrics.check + 260) { $0 + width($1) } - space
+        guard missing > 0 else { return self }
+        guard visible.contains(.note), width(.note) - missing >= TaskColumn.note.widthRange.lowerBound else { return nil }
+        var l = self
+        l.widths[TaskColumn.note.rawValue] = width(.note) - missing
+        return l
+    }
+
     // MARK: - Save
+
+    private static let viewsKey = "columnLayouts"
+
+    /// The lists with their own columns (key: `Destination.viewKey`).
+    static func loadViews() -> [String: ColumnLayout] {
+        (UserDefaults.standard.data(forKey: viewsKey)).flatMap { try? JSONDecoder().decode([String: ColumnLayout].self, from: $0) } ?? [:]
+    }
+
+    static func saveViews(_ v: [String: ColumnLayout]) {
+        if let data = try? JSONEncoder().encode(v) { UserDefaults.standard.set(data, forKey: viewsKey) }
+    }
 
     private static let key = "columnLayout"
 
@@ -126,6 +149,13 @@ struct ColumnLayout: Codable, Equatable {
               var l = try? JSONDecoder().decode(ColumnLayout.self, from: data) else { return .standard }
         // New columns from future versions: at the end and hidden.
         for c in TaskColumn.allCases where !l.order.contains(c) { l.order.append(c); l.hidden.insert(c) }
+        // 0.33: the creation date is visible, at the end of the row as in mail. Only once: it can be removed again.
+        if !UserDefaults.standard.bool(forKey: "columnas.creada") {
+            UserDefaults.standard.set(true, forKey: "columnas.creada")
+            l.move(.created, before: nil)
+            l.setHidden(.created, false)
+            l.save()
+        }
         return l
     }
 

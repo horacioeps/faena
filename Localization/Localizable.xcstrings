@@ -774,6 +774,40 @@
     }
    }
   },
+  "%lld tareas abiertas. Ninguna espera a otra todavía.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld open tasks. None waits for another one yet."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld tareas abiertas. Ninguna espera a otra todavía."
+     }
+    }
+   }
+  },
+  "%lld tareas abiertas: %lld se pueden hacer ya y %lld en espera.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$lld open tasks: %2$lld can be done now and %3$lld waiting."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%1$lld tareas abiertas: %2$lld se pueden hacer ya y %3$lld en espera."
+     }
+    }
+   }
+  },
   "%lld tareas no se pudieron completar (por ejemplo, repeticiones que Faena no sabe calcular).": {
    "extractionState": "manual",
    "localizations": {
@@ -1190,6 +1224,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Abrir la papelera…"
+     }
+    }
+   }
+  },
+  "Abrir la tarea": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Open the task"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Abrir la tarea"
      }
     }
    }
@@ -1806,6 +1857,40 @@
     }
    }
   },
+  "Aquí salen todas las tareas abiertas, de la más nueva a la más antigua.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Every open task shows here, newest first."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aquí salen todas las tareas abiertas, de la más nueva a la más antigua."
+     }
+    }
+   }
+  },
+  "Arrastra una cabecera para mover la columna, o su borde para ensancharla.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Drag a header to move the column, or its edge to resize it."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Arrastra una cabecera para mover la columna, o su borde para ensancharla."
+     }
+    }
+   }
+  },
   "Arrastrar para cambiar el ancho de «%@»": {
    "extractionState": "manual",
    "localizations": {
@@ -2027,6 +2112,40 @@
     }
    }
   },
+  "Aún no hay nada que dibujar: enlaza tareas o ponles fechas.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Nothing to draw yet: link some tasks, or give them dates."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún no hay nada que dibujar: enlaza tareas o ponles fechas."
+     }
+    }
+   }
+  },
+  "Aún no hay proyectos: salen solos cuando una nota tiene 3 tareas abiertas o más.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No projects yet: they appear on their own when a note has 3 open tasks or more."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Aún no hay proyectos: salen solos cuando una nota tiene 3 tareas abiertas o más."
+     }
+    }
+   }
+  },
   "Aún no hay áreas ni proyectos con nota. Créalos con «+ Nueva lista».": {
    "extractionState": "manual",
    "localizations": {
@@ -2057,23 +2176,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "Baja"
-     }
-    }
-   }
-  },
-  "Bajar": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Move down"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Bajar"
      }
     }
    }
@@ -2226,6 +2328,40 @@
     }
    }
   },
+  "Busca una tarea": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search for a task"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Busca una tarea"
+     }
+    }
+   }
+  },
+  "Buscando qué va antes de qué… puede tardar un minuto": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Looking for what goes before what… it can take a minute"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscando qué va antes de qué… puede tardar un minuto"
+     }
+    }
+   }
+  },
   "Buscando su grupo y tareas relacionadas…": {
    "extractionState": "manual",
    "localizations": {
@@ -2324,6 +2460,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Buscar nota o carpeta"
+     }
+    }
+   }
+  },
+  "Buscar un proyecto": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Search projects"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Buscar un proyecto"
      }
     }
    }
@@ -2634,6 +2787,40 @@
     }
    }
   },
+  "Cambiar el nombre": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rename"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambiar el nombre"
+     }
+    }
+   }
+  },
+  "Cambiar el nombre…": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Rename…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cambiar el nombre…"
+     }
+    }
+   }
+  },
   "Cambiar fecha y hora…": {
    "extractionState": "manual",
    "localizations": {
@@ -2681,6 +2868,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Cargando las notas del vault…"
+     }
+    }
+   }
+  },
+  "Cargando más…": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Loading more…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cargando más…"
      }
     }
    }
@@ -2969,6 +3173,40 @@
     }
    }
   },
+  "Completadas": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Completed"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Completadas"
+     }
+    }
+   }
+  },
+  "Completadas: tareas hechas o canceladas en los últimos 14 días y proyectos completados": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Completed: tasks done or cancelled in the last 14 days and completed projects"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Completadas: tareas hechas o canceladas en los últimos 14 días y proyectos completados"
+     }
+    }
+   }
+  },
   "Completar": {
    "extractionState": "manual",
    "localizations": {
@@ -3062,6 +3300,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Completar el área…"
+     }
+    }
+   }
+  },
+  "Con algo nuevo en 3 meses": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "With something new in 3 months"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Con algo nuevo en 3 meses"
      }
     }
    }
@@ -3219,6 +3474,23 @@
     }
    }
   },
+  "Creada el %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Created on %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Creada el %@"
+     }
+    }
+   }
+  },
   "Creada el %@ (➕ en la nota)": {
    "extractionState": "manual",
    "localizations": {
@@ -3355,6 +3627,23 @@
     }
    }
   },
+  "De otras notas (propuestas por la IA)": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "From other notes (proposed by the AI)"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "De otras notas (propuestas por la IA)"
+     }
+    }
+   }
+  },
   "Decidir": {
    "extractionState": "manual",
    "localizations": {
@@ -3385,6 +3674,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Dejar"
+     }
+    }
+   }
+  },
+  "Dejar de fijar": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Unpin"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dejar de fijar"
      }
     }
    }
@@ -4035,6 +4341,23 @@
     }
    }
   },
+  "El árbol y el calendario enseñan qué tarea va antes de cuál, igual que en Hypercoder": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The tree and the calendar show which task goes before which, the same as in Hypercoder"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El árbol y el calendario enseñan qué tarea va antes de cuál, igual que en Hypercoder"
+     }
+    }
+   }
+  },
   "Elegir fecha…": {
    "extractionState": "manual",
    "localizations": {
@@ -4048,6 +4371,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Elegir fecha…"
+     }
+    }
+   }
+  },
+  "Elegir las columnas de esta lista": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Choose the columns of this list"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Elegir las columnas de esta lista"
      }
     }
    }
@@ -4642,6 +4982,40 @@
     }
    }
   },
+  "Escribir también las fechas": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Write the dates too"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escribir también las fechas"
+     }
+    }
+   }
+  },
+  "Escribirlo en las notas": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Write it in the notes"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escribirlo en las notas"
+     }
+    }
+   }
+  },
   "Escrito el %@": {
    "extractionState": "manual",
    "localizations": {
@@ -4706,6 +5080,40 @@
      "stringUnit": {
       "state": "translated",
       "value": "Esfuerzo"
+     }
+    }
+   }
+  },
+  "Espera a otra. Un clic la completa": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "It waits for another one. A click completes it"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Espera a otra. Un clic la completa"
+     }
+    }
+   }
+  },
+  "Espera a…": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Waits for…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Espera a…"
      }
     }
    }
@@ -5135,6 +5543,23 @@
     }
    }
   },
+  "Fecha límite, completar…": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Deadline, complete…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fecha límite, completar…"
+     }
+    }
+   }
+  },
   "Fecha límite: %@": {
    "extractionState": "manual",
    "localizations": {
@@ -5216,6 +5641,57 @@
      "stringUnit": {
       "state": "translated",
       "value": "Fechas"
+     }
+    }
+   }
+  },
+  "Fijados": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pinned"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fijados"
+     }
+    }
+   }
+  },
+  "Fijar arriba": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pin to top"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fijar arriba"
+     }
+    }
+   }
+  },
+  "Fijar una nota…": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Pin a note…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fijar una nota…"
      }
     }
    }
@@ -5335,6 +5811,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Frase quitada."
+     }
+    }
+   }
+  },
+  "Fuerte: tiene fecha límite. Claro: la duración es una suposición. Rojo: su fecha límite llega antes de que se pueda hacer.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Strong: it has a due date. Pale: the length is a guess. Red: its due date comes before it can be done."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Fuerte: tiene fecha límite. Claro: la duración es una suposición. Rojo: su fecha límite llega antes de que se pueda hacer."
      }
     }
    }
@@ -5521,6 +6014,23 @@
     }
    }
   },
+  "Inicio y límite del calendario, solo donde no hay. Una tarea que empieza más tarde no sale en Hoy hasta ese día.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Start and due dates from the calendar, only where there is none. A task that starts later doesn’t appear in Today until that day."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Inicio y límite del calendario, solo donde no hay. Una tarea que empieza más tarde no sale en Hoy hasta ese día."
+     }
+    }
+   }
+  },
   "Inicio: %@": {
    "extractionState": "manual",
    "localizations": {
@@ -5606,6 +6116,23 @@
     }
    }
   },
+  "La IA dice qué tareas esperan a otras y cuánto dura cada una. No se escribe nada hasta que aceptas.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The AI says which tasks wait for others and how long each takes. Nothing is written until you accept."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La IA dice qué tareas esperan a otras y cuánto dura cada una. No se escribe nada hasta que aceptas."
+     }
+    }
+   }
+  },
   "La IA está pensando qué hacer con este bloque…": {
    "extractionState": "manual",
    "localizations": {
@@ -5687,6 +6214,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "La IA no devolvió una respuesta que se pueda leer. Prueba otra vez."
+     }
+    }
+   }
+  },
+  "La IA no ha encontrado ninguna tarea que tenga que esperar a otra.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The AI found no task that has to wait for another one."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "La IA no ha encontrado ninguna tarea que tenga que esperar a otra."
      }
     }
    }
@@ -6633,6 +7177,23 @@
     }
    }
   },
+  "Mover a su nota": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Move to its note"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Mover a su nota"
+     }
+    }
+   }
+  },
   "Mover a…": {
    "extractionState": "manual",
    "localizations": {
@@ -6939,19 +7500,19 @@
     }
    }
   },
-  "Ningún proyecto pide revisión hoy. Pon una fecha con clic derecho en un proyecto → Revisar.": {
+  "Ningún proyecto pide revisión hoy. Pon una fecha en Proyectos, con clic derecho en uno fijado → Revisar.": {
    "extractionState": "manual",
    "localizations": {
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "No projects need review today. Set a date by right-clicking a project → Review."
+      "value": "No project needs a review today. Set a date in Projects: right-click a pinned one → Review."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Ningún proyecto pide revisión hoy. Pon una fecha con clic derecho en un proyecto → Revisar."
+      "value": "Ningún proyecto pide revisión hoy. Pon una fecha en Proyectos, con clic derecho en uno fijado → Revisar."
      }
     }
    }
@@ -7037,6 +7598,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "No contesta"
+     }
+    }
+   }
+  },
+  "No es de este proyecto": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Not from this project"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No es de este proyecto"
      }
     }
    }
@@ -7190,6 +7768,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "No se encuentra la dirección"
+     }
+    }
+   }
+  },
+  "No se han mirado %lld tareas: son demasiadas para una sola pregunta.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "%lld tasks were not looked at: there are too many for one question."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se han mirado %lld tareas: son demasiadas para una sola pregunta."
      }
     }
    }
@@ -7398,6 +7993,40 @@
     }
    }
   },
+  "No se pudo guardar el plan: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The plan could not be saved: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo guardar el plan: %@"
+     }
+    }
+   }
+  },
+  "No se pudo guardar el proyecto: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The project couldn’t be saved: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se pudo guardar el proyecto: %@"
+     }
+    }
+   }
+  },
   "No se pudo guardar el token en el Llavero (error %d).": {
    "extractionState": "manual",
    "localizations": {
@@ -7598,6 +8227,40 @@
      "stringUnit": {
       "state": "translated",
       "value": "No se pudo volver a poner el resumen: %@"
+     }
+    }
+   }
+  },
+  "No se sabe cuándo se creó": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The creation date isn’t known"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se sabe cuándo se creó"
+     }
+    }
+   }
+  },
+  "No se sabe el día exacto: su nota es del %@ y la tarea puede ser posterior": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The exact day isn’t known: its note is from %@ and the task may be later"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No se sabe el día exacto: su nota es del %@ y la tarea puede ser posterior"
      }
     }
    }
@@ -7891,23 +8554,6 @@
     }
    }
   },
-  "Nueva lista": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "New list"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Nueva lista"
-     }
-    }
-   }
-  },
   "Nueva tarea": {
    "extractionState": "manual",
    "localizations": {
@@ -8010,40 +8656,6 @@
     }
    }
   },
-  "Nuevo proyecto en esta área…": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "New project in this area…"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Nuevo proyecto en esta área…"
-     }
-    }
-   }
-  },
-  "Nuevo subproyecto…": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "New subproject…"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Nuevo subproyecto…"
-     }
-    }
-   }
-  },
   "OK": {
    "extractionState": "manual",
    "localizations": {
@@ -8074,6 +8686,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Obsidian"
+     }
+    }
+   }
+  },
+  "Ocultar": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hide"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ocultar"
      }
     }
    }
@@ -8129,6 +8758,23 @@
     }
    }
   },
+  "Ocultos": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hidden"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ocultos"
+     }
+    }
+   }
+  },
   "Ocultos hasta su revisión": {
    "extractionState": "manual",
    "localizations": {
@@ -8159,6 +8805,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Orden"
+     }
+    }
+   }
+  },
+  "Orden propuesto": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proposed order"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Orden propuesto"
      }
     }
    }
@@ -8414,6 +9077,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Para las pestañas de Hoy, «Notas diarias» e «Investigación diaria», y para «Relacionadas». Se guarda en el servidor, no en la nota"
+     }
+    }
+   }
+  },
+  "Parados": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Stalled"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Parados"
      }
     }
    }
@@ -9098,6 +9778,23 @@
     }
    }
   },
+  "Proponer el orden": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Suggest the order"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proponer el orden"
+     }
+    }
+   }
+  },
   "Proponer para los %lld bloques sin propuesta": {
    "extractionState": "manual",
    "localizations": {
@@ -9212,6 +9909,40 @@
     }
    }
   },
+  "Proyecto: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Project: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proyecto: %@"
+     }
+    }
+   }
+  },
+  "Proyectos": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Projects"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proyectos"
+     }
+    }
+   }
+  },
   "Proyectos completados": {
    "extractionState": "manual",
    "localizations": {
@@ -9242,6 +9973,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Proyectos por revisar, ocultos hasta su fecha y parados; y qué traer de Algún día"
+     }
+    }
+   }
+  },
+  "Proyectos: las notas de Obsidian con 3 tareas abiertas o más. Salen solos": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Projects: the Obsidian notes with 3 open tasks or more. They appear on their own"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Proyectos: las notas de Obsidian con 3 tareas abiertas o más. Salen solos"
      }
     }
    }
@@ -9377,6 +10125,23 @@
     }
    }
   },
+  "Quita lo que no te convenza. El dibujo de abajo ya lo enseña.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Take off what you don’t agree with. The drawing below already shows it."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Quita lo que no te convenza. El dibujo de abajo ya lo enseña."
+     }
+    }
+   }
+  },
   "Quitar": {
    "extractionState": "manual",
    "localizations": {
@@ -9390,23 +10155,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "Quitar"
-     }
-    }
-   }
-  },
-  "Quitar de Faena…": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Remove from Faena…"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Quitar de Faena…"
      }
     }
    }
@@ -9955,40 +10703,6 @@
     }
    }
   },
-  "Registro": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Logbook"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Registro"
-     }
-    }
-   }
-  },
-  "Registro: tareas completadas en los últimos 14 días y proyectos completados": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Logbook: tasks completed in the last 14 days and completed projects"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Registro: tareas completadas en los últimos 14 días y proyectos completados"
-     }
-    }
-   }
-  },
   "Relacionadas": {
    "extractionState": "manual",
    "localizations": {
@@ -10070,23 +10784,6 @@
      "stringUnit": {
       "state": "translated",
       "value": "Repetir"
-     }
-    }
-   }
-  },
-  "Restablecer las columnas": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Reset columns"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Restablecer las columnas"
      }
     }
    }
@@ -10346,19 +11043,19 @@
     }
    }
   },
-  "Se marcan como hechas sus tareas abiertas (también las de sus subproyectos) y pasa a Registro. Se puede reabrir desde Registro.": {
+  "Se marcan como hechas sus tareas abiertas (también las de sus subproyectos) y pasa a Completadas. Se puede reabrir desde allí.": {
    "extractionState": "manual",
    "localizations": {
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Its open tasks (including those in its subprojects) are marked as done and it moves to the Logbook. You can reopen it from the Logbook."
+      "value": "Its open tasks (including those in its subprojects) are marked as done and it moves to Completed. You can reopen it from there."
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Se marcan como hechas sus tareas abiertas (también las de sus subproyectos) y pasa a Registro. Se puede reabrir desde Registro."
+      "value": "Se marcan como hechas sus tareas abiertas (también las de sus subproyectos) y pasa a Completadas. Se puede reabrir desde allí."
      }
     }
    }
@@ -10376,6 +11073,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Se puede en paralelo"
+     }
+    }
+   }
+  },
+  "Se puede hacer ya. Un clic la completa": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "It can be done now. A click completes it"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Se puede hacer ya. Un clic la completa"
      }
     }
    }
@@ -10703,6 +11417,40 @@
     }
    }
   },
+  "Sin enlaces": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Without links"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin enlaces"
+     }
+    }
+   }
+  },
+  "Sin enlaces ni fechas, y por eso fuera del calendario: %lld": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Without links or dates, and so not in the calendar: %lld"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin enlaces ni fechas, y por eso fuera del calendario: %lld"
+     }
+    }
+   }
+  },
   "Sin etiqueta": {
    "extractionState": "manual",
    "localizations": {
@@ -10784,6 +11532,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Sin prisa"
+     }
+    }
+   }
+  },
+  "Sin proyecto": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No project"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Sin proyecto"
      }
     }
    }
@@ -10907,6 +11672,23 @@
     }
    }
   },
+  "Solo cambia en Faena: la nota de Obsidian sigue igual. Vacío: el nombre de la nota.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "It only changes in Faena: the Obsidian note stays the same. Empty: the note’s name."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Solo cambia en Faena: la nota de Obsidian sigue igual. Vacío: el nombre de la nota."
+     }
+    }
+   }
+  },
   "Solo guardar": {
    "extractionState": "manual",
    "localizations": {
@@ -10982,19 +11764,19 @@
     }
    }
   },
-  "Subir": {
+  "Subtarea de la de arriba": {
    "extractionState": "manual",
    "localizations": {
     "en": {
      "stringUnit": {
       "state": "translated",
-      "value": "Move up"
+      "value": "Subtask of the one above"
      }
     },
     "es": {
      "stringUnit": {
       "state": "translated",
-      "value": "Subir"
+      "value": "Subtarea de la de arriba"
      }
     }
    }
@@ -11084,6 +11866,23 @@
     }
    }
   },
+  "También después de: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Also after: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "También después de: %@"
+     }
+    }
+   }
+  },
   "Tarea": {
    "extractionState": "manual",
    "localizations": {
@@ -11114,6 +11913,40 @@
      "stringUnit": {
       "state": "translated",
       "value": "Tarea de Faena · nota de Obsidian: %@"
+     }
+    }
+   }
+  },
+  "Tareas de notas diarias y de Inbox que la IA propone para este proyecto": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tasks from daily notes and the inbox that the AI proposes for this project"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tareas de notas diarias y de Inbox que la IA propone para este proyecto"
+     }
+    }
+   }
+  },
+  "Tareas de notas diarias y de Inbox que no encajan en ninguno": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tasks from daily notes and the inbox that don’t fit in any"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tareas de notas diarias y de Inbox que no encajan en ninguno"
      }
     }
    }
@@ -11165,6 +11998,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Tema"
+     }
+    }
+   }
+  },
+  "Tener arriba cualquier nota de Obsidian, aunque tenga pocas tareas": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Keep any Obsidian note at the top, even if it has few tasks"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tener arriba cualquier nota de Obsidian, aunque tenga pocas tareas"
      }
     }
    }
@@ -11284,6 +12134,40 @@
      "stringUnit": {
       "state": "translated",
       "value": "Tocaba %@"
+     }
+    }
+   }
+  },
+  "Todas": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "All tasks"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todas"
+     }
+    }
+   }
+  },
+  "Todas: todas las tareas abiertas, de la más nueva a la más antigua, como el correo": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "All tasks: every open task, newest first, like email"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Todas: todas las tareas abiertas, de la más nueva a la más antigua, como el correo"
      }
     }
    }
@@ -11475,6 +12359,23 @@
     }
    }
   },
+  "Un proyecto es una nota: elige una nota, no una carpeta.": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A project is a note: choose a note, not a folder."
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Un proyecto es una nota: elige una nota, no una carpeta."
+     }
+    }
+   }
+  },
   "Un proyecto puede ir dentro de un área o dentro de otro proyecto (subproyecto).": {
    "extractionState": "manual",
    "localizations": {
@@ -11560,6 +12461,23 @@
     }
    }
   },
+  "Usar estas columnas en todas las listas": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Use these columns in all lists"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Usar estas columnas en todas las listas"
+     }
+    }
+   }
+  },
   "Usar este texto": {
    "extractionState": "manual",
    "localizations": {
@@ -11590,6 +12508,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Va a la nota diaria de hoy (o a la nota de entrada)."
+     }
+    }
+   }
+  },
+  "Va después de la tarea de la que cuelga": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Comes after the task it hangs from"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Va después de la tarea de la que cuelga"
      }
     }
    }
@@ -11912,23 +12847,6 @@
     }
    }
   },
-  "Vista de lista (como Things) o en columnas (como Thunderbird). Vale para todas las listas": {
-   "extractionState": "manual",
-   "localizations": {
-    "en": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "List view (like Things) or columns (like Thunderbird). Applies to all lists"
-     }
-    },
-    "es": {
-     "stringUnit": {
-      "state": "translated",
-      "value": "Vista de lista (como Things) o en columnas (como Thunderbird). Vale para todas las listas"
-     }
-    }
-   }
-  },
   "Vista en columnas": {
    "extractionState": "manual",
    "localizations": {
@@ -11980,6 +12898,23 @@
     }
    }
   },
+  "Volver a las columnas generales": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Back to the general columns"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Volver a las columnas generales"
+     }
+    }
+   }
+  },
   "Volver a leer los avisos": {
    "extractionState": "manual",
    "localizations": {
@@ -12010,6 +12945,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Volver a leer: %@"
+     }
+    }
+   }
+  },
+  "Volver a mostrar": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Show again"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Volver a mostrar"
      }
     }
    }
@@ -12146,6 +13098,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Ya hay una tarea parecida"
+     }
+    }
+   }
+  },
+  "Ya no espera a": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No longer waits for"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Ya no espera a"
      }
     }
    }
@@ -12316,6 +13285,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "desplegar"
+     }
+    }
+   }
+  },
+  "después de: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "after: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "después de: %@"
      }
     }
    }
@@ -12709,6 +13695,23 @@
   " ": {
    "shouldTranslate": false
   },
+  "«%@» espera a:": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "“%@” waits for:"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "«%@» espera a:"
+     }
+    }
+   }
+  },
   "«%@» se repite: complétala en Obsidian para que cree la siguiente.": {
    "extractionState": "manual",
    "localizations": {
@@ -12904,6 +13907,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "¿Qué hago ahora?"
+     }
+    }
+   }
+  },
+  "Árbol": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Tree"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Árbol"
      }
     }
    }

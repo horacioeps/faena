@@ -52,6 +52,11 @@ struct TaskListView: View {
     private var todayTab: TodayTab { isAgents ? agentsTab : hoyTab }
     private var showsTabs: Bool { (destination == .list(.today) || isAgents) && !searchingAll }
 
+    /// Lista, Árbol or Calendario, in a project's page.
+    @AppStorage("proyecto.vista") private var projectMode: ProjectMode = .list
+    /// Searching goes back to the list: the tree has no filters.
+    private var showsPlan: Bool { projectPath?.isEmpty == false && projectMode != .list && query.isEmpty }
+
     enum SearchScope: Hashable { case list, all }
 
     /// The fixed list (if it is one). An area or project is treated as «Por nota».
@@ -60,17 +65,26 @@ struct TaskListView: View {
         return .projects
     }
 
-    private var node: StructureNode? {
-        if case .node(let key) = destination { return store.structure.node(key) }
+    private var projectPath: String? {
+        if case .project(let path) = destination { return path }
         return nil
     }
 
-    private var title: String { node?.name ?? list.title }
+    private var node: StructureNode? {
+        if case .node(let key) = destination { return store.structure.node(key) }
+        if let projectPath { return store.projectNode(projectPath) }
+        return nil
+    }
+
+    private var viewKey: String { destination.viewKey }
+
+    private var title: String { projectPath.map(store.projectName) ?? node?.name ?? list.title }
 
     private var query: String { search.trimmingCharacters(in: .whitespaces) }
     private var searchingAll: Bool { scope == .all && !query.isEmpty }
 
     private var allItems: [TaskItem] {
+        if let projectPath { return store.items(inProject: projectPath) }
         if case .node = destination { return node.map { store.items(in: $0) } ?? [] }
         return store.items(in: list)
     }
@@ -82,21 +96,38 @@ struct TaskListView: View {
     }
 
     private var sections: [TaskSection] {
-        // Search everything (⌘F): all open tasks and those in Registro, without filters.
+        // Search everything (⌘F): all open tasks and those in Completadas, without filters.
         if searchingAll {
             var seen = Set<String>()
             let hits = (store.tasks + store.logbook).filter { seen.insert($0.id).inserted && matches($0) }
-            return SmartList.byNote(hits, store.sectionContext)
+            return SmartList.byNote(hits, store.sectionContext(in: viewKey))
         }
         var items = allItems
         if !query.isEmpty { items = items.filter(matches) }
-        if let node { return node.sections(for: items, store.sectionContext) }
-        return list.sections(for: items, store.sectionContext)
+        if let projectPath { return store.projectSections(projectPath, items) }
+        if let node { return node.sections(for: items, store.sectionContext(in: viewKey)) }
+        let all = list.sections(for: items, store.sectionContext(in: viewKey))
+        return list == .all ? Self.first(shown, of: all) : all
+    }
+
+    /// «Todas» holds some 2,000 tasks: drawing them all at once stops the app for seconds. They arrive in pages, on scrolling.
+    private static let page = 100
+    @State private var shown = Self.page
+
+    private static func first(_ n: Int, of sections: [TaskSection]) -> [TaskSection] {
+        var left = n
+        return sections.compactMap { s in
+            guard left > 0 else { return nil }
+            var s = s
+            s.tasks = Array(s.tasks.prefix(left))
+            left -= s.tasks.count
+            return s
+        }
     }
 
     /// Dragging a task onto another moves it to that spot in the note (only in note order).
     private var reorderAllowed: Bool {
-        store.sortKey == .auto && !searchingAll && (node != nil || list.groupsByNote)
+        store.sort(in: viewKey).key == .auto && !searchingAll && (node != nil || list.groupsByNote)
     }
 
     private var focusedTask: TaskItem? {
@@ -179,8 +210,11 @@ struct TaskListView: View {
             .frame(maxWidth: hSize == .regular ? 760 : .infinity)
             .frame(maxWidth: .infinity)
             #endif
+            .environment(\.viewKey, viewKey)
+            .environment(\.columnLayout, fittedColumns ?? store.columns(in: viewKey))
+            .onAppear { store.frontView = viewKey }
             .environment(\.defaultMinListRowHeight, 0)  // compact rows, as in Things
-            .animation(.default, value: shownIDs)  // with the sections already built: don't go through all the tasks again
+            .animation(list == .all ? nil : .default, value: shownIDs)  // with the sections already built: don't go through all the tasks again
             .animation(.snappy, value: expanded)
             .navigationTitle(title)
             #if os(macOS)
@@ -386,6 +420,8 @@ struct TaskListView: View {
         Group {
             if searchingAll {
                 ListHeader(list: list, titleOverride: tr("Buscar en todo"), icon: "magnifyingglass")
+            } else if let projectPath {
+                ProjectHeader(path: projectPath, title: title, selection: $selection)
             } else if let node {
                 NodeHeader(node: node, edit: { editingNode = .edit(node.key) })
             } else {
@@ -395,6 +431,26 @@ struct TaskListView: View {
         .listRowSeparator(.hidden)
         .listRowInsets(rowInsets(top: 12))
 
+        if projectPath?.isEmpty == false, !searchingAll {
+            Picker("Vista", selection: $projectMode) {
+                ForEach(ProjectMode.allCases, id: \.self) { m in Text(m.label).tag(m) }
+            }
+            .pickerStyle(.segmented).labelsHidden().fixedSize()
+            .help("El árbol y el calendario enseñan qué tarea va antes de cuál, igual que en Hypercoder")
+            .listRowSeparator(.hidden)
+            .listRowInsets(rowInsets(top: 4))
+        }
+
+        if let projectPath, showsPlan {
+            PlanView(project: projectPath, calendar: projectMode == .calendar, open: { editing = $0 })
+                .listRowSeparator(.hidden)
+                .listRowInsets(rowInsets(top: 6))
+        } else {
+            tasksContent(sections)
+        }
+    }
+
+    @ViewBuilder private func tasksContent(_ sections: [TaskSection]) -> some View {
         let tree = clustered && aiGroups == nil ? clusters : []
         if !searchingAll {
             controls(foldTree(sections, tree))
@@ -423,10 +479,9 @@ struct TaskListView: View {
         }
 
         if searchingAll {
-            let nodes = store.structure.flattened.filter { $0.name.localizedStandardContains(query) }
-            ForEach(nodes) { n in
-                Button { search = ""; selection = .node(n.key) } label: {
-                    Label { Text(n.name).textRole(.title) } icon: { NodeIcon(node: n) }
+            ForEach(store.projectBoard.all.filter { $0.name.localizedStandardContains(query) }) { p in
+                Button { search = ""; selection = .project(p.path) } label: {
+                    Label { Text(p.name).textRole(.title) } icon: { Image(systemName: "doc.text").foregroundStyle(.secondary) }
                 }
                 .buttonStyle(.plain)
                 .listRowSeparator(.hidden)
@@ -476,6 +531,18 @@ struct TaskListView: View {
                     sectionHeader(section)
                 }
             }
+        }
+
+        // The end of the page: seeing it brings the next one.
+        if list == .all, !searchingAll, sections.reduce(0, { $0 + $1.tasks.count }) >= shown {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Cargando más…").textRole(.meta).foregroundStyle(.secondary)
+            }
+            .id("mas-\(shown)")
+            .onAppear { shown += Self.page }
+            .listRowSeparator(.hidden)
+            .listRowInsets(rowInsets(top: 12))
         }
 
         if sections.isEmpty {
@@ -558,15 +625,14 @@ struct TaskListView: View {
 
     /// Column view (Mac only), the same in every list. Do the columns fit while leaving the title a readable width? If
     /// not (narrow window with the Claude panel), show the list.
-    private var columnsFit: Bool {
-        let layout = store.columns
-        let fixed = layout.visible.filter { $0 != .title }.reduce(ColumnMetrics.check) { $0 + layout.width($1) }
-        return listWidth == 0 || listWidth >= (fixed + 260) * scale + 56
+    private var fittedColumns: ColumnLayout? {
+        let layout = store.columns(in: viewKey)
+        return listWidth == 0 ? layout : layout.fitting((listWidth - 56) / scale)
     }
 
     private var columnsOn: Bool {
         #if os(macOS)
-        store.columnsMode && columnsFit
+        store.columnsMode && fittedColumns != nil
         #else
         false
         #endif
@@ -808,13 +874,13 @@ struct TaskListView: View {
 
     /// Grouped by folders except when searching.
     private var clustered: Bool {
-        node == nil && (list == .projects || list == .anytime) && query.isEmpty && !searchingAll
+        node == nil && projectPath == nil && (list == .projects || list == .anytime) && query.isEmpty && !searchingAll
     }
 
     private var clusterKey: String { "clustersAbiertos." + list.rawValue }
 
     private var clusters: [FolderCluster] {
-        let ctx = store.sectionContext
+        let ctx = store.sectionContext(in: viewKey)
         return FolderClusters.build(allItems, title: { t in
             if let o = store.owner(of: t), o.link?.type == .note { return o.name }
             return t.note
@@ -1013,7 +1079,7 @@ struct TaskListView: View {
     private var emptyTitle: String {
         if !query.isEmpty { return tr("Sin resultados") }
         if store.isFiltering { return tr("Nada con estos filtros") }
-        return tr("Nada en \(list.title.lowercased())")
+        return tr("Nada en \((projectPath == nil ? list.title : title).lowercased())")
     }
 
     private var emptyText: String {
@@ -1026,6 +1092,7 @@ struct TaskListView: View {
         case .anytime: return tr("Las tareas que se pueden hacer ya: sin fecha de inicio futura.")
         case .today: return tr("Desliza una tarea a la izquierda en cualquier lista para traerla a Hoy.")
         case .inbox: return tr("Aquí salen las tareas recién creadas que aún no tienen fecha.")
+        case .all: return tr("Aquí salen todas las tareas abiertas, de la más nueva a la más antigua.")
         case .logbook: return tr("Las tareas completadas en los últimos 14 días.")
         default: return ""
         }
@@ -1164,7 +1231,7 @@ struct NodeHeader: View {
                 Task { await store.completeProject(node) }
             }
         } message: {
-            Text("Se marcan como hechas sus tareas abiertas (también las de sus subproyectos) y pasa a Registro. Se puede reabrir desde Registro.")
+            Text("Se marcan como hechas sus tareas abiertas (también las de sus subproyectos) y pasa a Completadas. Se puede reabrir desde allí.")
         }
     }
 }
@@ -1198,6 +1265,7 @@ struct CalendarBox: View {
 struct FilterBar: View {
     var showDoneSort = false
     @Environment(TaskStore.self) private var store
+    @Environment(\.viewKey) private var viewKey
     @State private var open = false
 
     var body: some View {
@@ -1239,6 +1307,9 @@ struct FilterBar: View {
                 .help("Quitar este filtro")
             }
             sortControls
+            #if os(macOS)
+            ColumnsButton()
+            #endif
         }
     }
 
@@ -1307,17 +1378,18 @@ struct FilterBar: View {
     }
 
     @ViewBuilder private var sortControls: some View {
+        let sort = store.sort(in: viewKey)
         HStack(spacing: 4) {
             Menu {
-                Picker("Ordenar por", selection: Binding(get: { store.sortKey }, set: { store.tapSort($0) })) {
-                    ForEach(SortKey.allCases.filter { ![.done, .cancelled].contains($0) || showDoneSort }) { Text($0.label).tag($0) }
+                Picker("Ordenar por", selection: Binding(get: { sort.key }, set: { store.tapSort($0, in: viewKey) })) {
+                    ForEach(SortKey.allCases.filter { (![.done, .cancelled].contains($0) || showDoneSort) && ($0 != .auto || viewKey != SmartList.all.rawValue) }) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.inline)
-                if store.sortKey != .auto {
+                if sort.key != .auto {
                     Divider()
-                    Picker("Sentido", selection: Binding(get: { store.sortAscending }, set: { store.sortAscending = $0 })) {
-                        Text("↑ " + store.sortKey.directionLabel(ascending: true)).tag(true)
-                        Text("↓ " + store.sortKey.directionLabel(ascending: false)).tag(false)
+                    Picker("Sentido", selection: Binding(get: { sort.ascending }, set: { store.setSort(.init(key: sort.key, ascending: $0), in: viewKey) })) {
+                        Text("↑ " + sort.key.directionLabel(ascending: true)).tag(true)
+                        Text("↓ " + sort.key.directionLabel(ascending: false)).tag(false)
                     }
                     .pickerStyle(.inline)
                 }
@@ -1326,8 +1398,8 @@ struct FilterBar: View {
             } label: {
                 HStack(spacing: 3) {
                     ToolIcon("arrow.up.arrow.down", side: 13)
-                    if store.sortKey != .auto {
-                        Text(store.sortKey.label + (store.sortAscending ? " ↑" : " ↓"))
+                    if sort.key != .auto {
+                        Text(sort.key.label + (sort.ascending ? " ↑" : " ↓"))
                     }
                 }
                 .textRole(.pill)
@@ -1415,6 +1487,12 @@ struct TaskMenu: View {
                     }
                 }
             } label: { Label("Etiquetas", systemImage: "tag") }
+        }
+        if task.isOpen, let path = task.proj, !path.isEmpty, ProjectBoard.isLoose(task.path) {
+            Menu {
+                Button("Mover a su nota") { Task { await store.move(task, to: path) } }
+                Button("No es de este proyecto") { Task { await store.setTaskProject(task, "") } }
+            } label: { Label("Proyecto: \(store.projectName(path))", systemImage: "folder") }
         }
         Button(action: move) { Label("Mover a…", systemImage: "arrow.right") }
         Button(action: calendar) { Label("Añadir a Calendario…", systemImage: "calendar.badge.plus") }

@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.34.0 · 29 December 2026
+
+- **Tree and calendar in each project:** what can be done now and what waits for another task. Two new views next to the list, on the Mac, iPhone and iPad.
+- **“Suggest the order”:** the AI says which tasks wait for others and how long each takes. You take off what you don’t agree with before anything is written; the dates are optional.
+- **Written in the notes** with the signs of Obsidian’s Tasks plugin (🆔 and ⛔), so Obsidian and Hypercoder show the same plan. Update the server too.
+
+## 0.33.1 · 29 December 2026
+
+- The creation date now shows the time too, when it is known: “Today 10:41”, “28 Dec 16:08”.
+
+## 0.33.0 · 29 December 2026
+
+- **All tasks**, a new list: every open task, newest first and grouped by day, like email.
+- **Every task has a creation date**, even if its line has no ➕: the server records when each new one appears, with its time. For those written before, it uses ➕ or, failing that, the date of the note, marked with ≈. Update the server too.
+- **Creation date in every list:** a column on the Mac and a line below the title on iPhone and iPad.
+- **Choose the columns of each list** with the new “Columns” button (Mac). Each list remembers its own.
+
+## 0.32.0 · 28 December 2026
+
+- **Projects**, a new list in the sidebar: every note with 3 open tasks or more is a project, with no setup. Pinned first, then those with something new in 3 months and, folded, the stalled ones. Filter by folder, search, pin, rename or hide them.
+- **Loose tasks find their project:** on the Mac, the AI proposes one for the tasks in daily notes and the inbox. They stay in their note.
+- **Areas no longer appear in the sidebar.** Their note is not touched, and its projects start pinned. Update the server too.
+
+## 0.31.2 · 28 December 2026
+
+- **Completed** (before, “Logbook”) is now with the main lists in the sidebar, below Someday. It was inside “More”.
+
 ## 0.31.1 · 28 December 2026
 
 - **The server’s error messages are in English** when the app is in English. Update the server too: it is `server/faena_server.py`.

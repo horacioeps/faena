@@ -35,6 +35,33 @@ struct TaskItem: Codable, Identifiable, Hashable {
     var cls: TaskClass?
     /// Cover (AI drawing) stored by the server: file name in `GET /covers/…`.
     var cover: String?
+    /// Loose tasks: note of the project that the AI proposes. Empty = none fits; `nil` = not looked at yet.
+    var proj: String?
+    /// When it was written (seconds), kept by the server. `added_src`: «time», exact; «day», only the day is known;
+    /// «note», not known: it's the date of its note.
+    var added: Int?
+    var added_src: String?
+    /// Its name for other tasks (🆔), and the names of those it waits for (⛔), as the Tasks plugin writes them.
+    var uid: String?
+    var depends_on: [String]?
+
+    var addedDate: Date? { added.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? created.flatMap(Day.date) }
+    var addedDay: String? { addedDate.map(Day.string) }
+    /// The day isn't known: the task is from that date or later.
+    var addedIsApprox: Bool { added_src == "note" }
+
+    /// Date and, if known, time: «Hoy 10:41», «Ayer 9:05», «28 dic 10:41», «3 mar 2024 10:41».
+    func addedLabel(today: String) -> String? {
+        guard let d = addedDate, let day = addedDay else { return nil }
+        let date = day == today ? tr("Hoy") : day == Day.offset(-1) ? tr("Ayer") : BlockDate.day(d)
+        return (addedIsApprox ? "≈ " : "") + date + (added_src == "time" ? " " + BlockDate.time(d) : "")
+    }
+
+    var addedHelp: String {
+        guard let d = addedDate else { return tr("No se sabe cuándo se creó") }
+        if addedIsApprox { return tr("No se sabe el día exacto: su nota es del \(BlockDate.day(d)) y la tarea puede ser posterior") }
+        return tr("Creada el \(added_src == "time" ? BlockDate.full(d) : BlockDate.day(d))")
+    }
 
     var isOpen: Bool { status == " " || status == "/" }
     var isInProgress: Bool { status == "/" }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Sidebar lists, Things style.
 enum SmartList: String, CaseIterable, Identifiable, Hashable {
-    case inbox, today, upcoming, anytime, someday, logbook, priority, inProgress, projects, agents
+    case inbox, today, upcoming, anytime, someday, all, logbook, priority, inProgress, projects, agents
 
     var id: String { rawValue }
 
@@ -16,7 +16,8 @@ enum SmartList: String, CaseIterable, Identifiable, Hashable {
         case .priority: tr("Prioritarias")
         case .inProgress: tr("En marcha")
         case .projects: tr("Por nota")
-        case .logbook: tr("Registro")
+        case .all: tr("Todas")
+        case .logbook: tr("Completadas")
         case .agents: tr("Agentes")
         }
     }
@@ -31,7 +32,8 @@ enum SmartList: String, CaseIterable, Identifiable, Hashable {
         case .priority: "flag.fill"
         case .inProgress: "circle.lefthalf.filled"
         case .projects: "doc.text.fill"
-        case .logbook: "book.closed.fill"
+        case .all: "list.bullet.rectangle.fill"
+        case .logbook: "checkmark.circle.fill"
         case .agents: "cpu"
         }
     }
@@ -46,6 +48,7 @@ enum SmartList: String, CaseIterable, Identifiable, Hashable {
         case .priority: Theme.orange
         case .inProgress: Theme.teal
         case .projects: Theme.indigo
+        case .all: Theme.blue
         case .logbook: Theme.green
         case .agents: Theme.indigo
         }
@@ -62,7 +65,8 @@ enum SmartList: String, CaseIterable, Identifiable, Hashable {
         case .priority: tr("Prioritarias: tareas abiertas con prioridad, de la más alta a la más baja")
         case .inProgress: tr("En marcha: tareas marcadas [/]")
         case .projects: tr("Por nota: todas las tareas abiertas, por carpetas y notas del vault")
-        case .logbook: tr("Registro: tareas completadas en los últimos 14 días y proyectos completados")
+        case .all: tr("Todas: todas las tareas abiertas, de la más nueva a la más antigua, como el correo")
+        case .logbook: tr("Completadas: tareas hechas o canceladas en los últimos 14 días y proyectos completados")
         case .agents: tr("Agentes: tareas ligadas a una sesión de Claude Code o Cursor y, en el Mac, las sesiones que te están esperando")
         }
     }
@@ -119,7 +123,7 @@ enum SmartList: String, CaseIterable, Identifiable, Hashable {
             return t.isOpen && t.priority != nil
         case .inProgress:
             return t.isInProgress
-        case .projects:
+        case .projects, .all:
             return t.isOpen
         case .logbook:
             return !t.isOpen
@@ -158,8 +162,28 @@ struct SectionContext {
 }
 
 extension SmartList {
+    /// Already sorted by creation date: today, yesterday, the last 7 days, month by month for a year and then by year.
+    static func byAge(_ tasks: [TaskItem], today: String) -> [TaskSection] {
+        let base = Day.date(today) ?? Date()
+        let yesterday = Day.offset(-1, from: base), week = Day.offset(-6, from: base), year = Day.offset(-365, from: base)
+        var out: [TaskSection] = []
+        for t in tasks {
+            let id: String, title: String
+            if let d = t.addedDate, let day = t.addedDay {
+                if day >= today { (id, title) = ("hoy", tr("Hoy")) }
+                else if day == yesterday { (id, title) = ("ayer", tr("Ayer")) }
+                else if day >= week { (id, title) = ("semana", tr("Últimos 7 días")) }
+                else if day >= year { (id, title) = (String(day.prefix(7)), BlockDate.month(d)) }
+                else { (id, title) = (String(day.prefix(4)), String(day.prefix(4))) }
+            } else { (id, title) = ("sin-fecha", tr("Sin fecha")) }
+            if out.last?.id == id { out[out.count - 1].tasks.append(t) } else { out.append(TaskSection(id: id, title: title, tasks: [t])) }
+        }
+        return out
+    }
+
     func sections(for tasks: [TaskItem], _ c: SectionContext) -> [TaskSection] {
         // With a chosen order, the date lists become a single sorted list.
+        if self == .all, c.sort == .created { return Self.byAge(c.sort.sorted(tasks, ascending: c.ascending), today: c.today) }
         if c.sort != .auto && !groupsByNote {
             return [TaskSection(id: "sorted", title: "", tasks: c.sort.sorted(tasks, ascending: c.ascending))].filter { !$0.tasks.isEmpty }
         }
@@ -193,6 +217,8 @@ extension SmartList {
             return groups.keys.sorted(by: >).map { key in
                 TaskSection(id: key, title: Day.sectionTitle(key), tasks: groups[key]!)
             }
+        case .all:
+            return Self.byAge(SortKey.created.sorted(tasks, ascending: false), today: today)
         case .projects, .inbox, .inProgress, .anytime, .someday:
             return Self.byNote(tasks, c)
         case .agents:

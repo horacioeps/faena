@@ -37,6 +37,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import shutil
 import sys
 import time
@@ -74,6 +75,10 @@ RECURRENCE_RE = re.compile("🔁" + VS + r"\s*([^" + "".join(SIGNIFIERS) + r"#^]
 
 # Reminder with time, in the format of Obsidian's Reminder plugin: «⏰ 2026-11-02 09:30».
 REMINDER_RE = re.compile("⏰" + VS + r"\s*(\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)")
+# Dependencies, in the format of the Tasks plugin: «🆔 ab12cd» names a task; «⛔ ab12cd,ef34gh», the ones it waits for.
+UID = r"[A-Za-z0-9_-]+"
+UID_RE = re.compile("🆔" + VS + r"\s*(" + UID + ")")
+DEPENDS_RE = re.compile("⛔" + VS + r"\s*(" + UID + r"(?:\s*,\s*" + UID + ")*)")
 RULE_RE = re.compile(r"every( \d+)? (day|week|month|year)s?( when done)?", re.IGNORECASE)
 
 OPEN_STATUSES = {" ", "/"}
@@ -125,6 +130,8 @@ class Task:
     reminder: str | None = None
     notes: str = ""
     note_created: str | None = None   # note creation date in Obsidian (YYYY-MM-DD)
+    uid: str | None = None            # 🆔
+    depends_on: list[str] = field(default_factory=list)   # ⛔: the 🆔 of the tasks that go before
 
 
 EL_RE = re.compile(r"\s*\(EL=\d{1,3}%\)")
@@ -140,6 +147,16 @@ def priority_of(body: str) -> str | None:
         if re.search(re.escape(emoji) + VS, body):
             return name
     return None
+
+
+def uid_of(body: str) -> str | None:
+    m = UID_RE.search(body)
+    return m.group(1) if m else None
+
+
+def depends_of(body: str) -> list[str]:
+    m = DEPENDS_RE.search(body)
+    return list(dict.fromkeys(re.split(r"\s*,\s*", m.group(1)))) if m else []
 
 
 def description_of(body: str) -> str:
@@ -248,6 +265,8 @@ def parse_file(rel_path: str, content: str) -> list[Task]:
             note=note,
             reminder=(REMINDER_RE.search(body).group(1) if REMINDER_RE.search(body) else None),
             notes=notes_text(all_lines[slice(*note_range(all_lines, n - 1))]),
+            uid=uid_of(body),
+            depends_on=depends_of(body),
         )
         while stack and stack[-1].indent >= indent:
             stack.pop()
@@ -340,6 +359,34 @@ def set_recurrence(line: str, rule: str | None) -> str:
     return line if rule is None else _append_meta(line, f"🔁 {rule}")
 
 
+def set_uid(line: str, uid: str | None) -> str:
+    line = re.sub(r"\s*" + UID_RE.pattern, "", line)
+    return line if uid is None else _append_meta(line, f"🆔 {uid}")
+
+
+def set_depends(line: str, uids: list[str]) -> str:
+    """Only the ⛔ field changes, in its place if it was already there."""
+    for u in uids:
+        if not re.fullmatch(UID, u):
+            raise ValueError(say(f"identificador no válido: {u}", f"invalid id: {u}"))
+    if not uids:
+        return re.sub(r"\s*" + DEPENDS_RE.pattern, "", line)
+    token = "⛔ " + ",".join(uids)
+    return DEPENDS_RE.sub(lambda _: token, line, count=1) if DEPENDS_RE.search(line) else _append_meta(line, token)
+
+
+def waits_for_itself(name: str, graph: dict[str, list[str]]) -> bool:
+    todo, seen = list(graph.get(name, [])), set()
+    while todo:
+        u = todo.pop()
+        if u == name:
+            return True
+        if u not in seen:
+            seen.add(u)
+            todo += graph.get(u, [])
+    return False
+
+
 def _add_months(d: dt.date, months: int) -> dt.date:
     y, m = divmod(d.month - 1 + months, 12)
     y, m = d.year + y, m + 1
@@ -384,6 +431,7 @@ def next_occurrence(line: str, today: str) -> str | None:
     new = set_date(new, "cancelled", None)
     if date_of(body, "➕"):
         new = set_date(new, "created", today)
+    new = set_depends(set_uid(new, None), [])   # two tasks can't share a 🆔; the Tasks plugin does the same
     return re.sub(r"(?<=\S) {2,}", " ", new).rstrip()
 
 
@@ -939,6 +987,135 @@ class TaskStoreFile:
             self._save(items)
 
 
+class AddedDates:
+    """When each task was written, in creadas.json, even if its line has no ➕: id → {note, text, at, src}.
+    `src`: "time" = exact; "day" = only the day is known (at 12:00 UTC); "note" = not known: it is the date of its note
+    and the task may be later. The first run dates what already existed; from then on, each new task gets its time.
+    Doesn't touch the vault."""
+
+    KEEP = 60          # days a task that disappears is remembered: if it returns, it keeps its date
+    TEXT_MIN = 25      # a text this long keeps its date even if it moves to another note
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.lock = threading.RLock()
+        self._cache: tuple = (None, {}, set())
+
+    def _load(self) -> tuple[dict, set]:
+        """Rows and known notes. A broken file raises an error, so that it isn't overwritten."""
+        try:
+            sig = self.path.stat().st_mtime_ns
+        except OSError:
+            return {}, set()
+        if self._cache[0] != sig:
+            try:
+                d = json.loads(self.path.read_text(encoding="utf-8"))
+                self._cache = (sig, d["items"], set(d["notes"]))
+            except (OSError, ValueError, KeyError, TypeError):
+                raise ValueError(say(f"{self.path.name} no se puede leer", f"{self.path.name} can’t be read"))
+        return self._cache[1], self._cache[2]
+
+    def _save(self, rows: dict, notes: set) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"items": rows, "notes": sorted(notes)}, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(self.path)
+        self._cache = (self.path.stat().st_mtime_ns, rows, notes)
+
+    @staticmethod
+    def noon(day: str) -> int:
+        return int(dt.datetime.fromisoformat(day + "T12:00:00+00:00").timestamp())
+
+    @staticmethod
+    def day_of(at: int) -> str:
+        return dt.date.fromtimestamp(at).isoformat()
+
+    def update(self, tasks: list[Task], files: dict[str, float], today: str, lines: dict | None = None) -> None:
+        """Dates the new tasks. `files`: note → last change; `lines`: dates of the lines already known (`LineDates`)."""
+        with self.lock:
+            first = not self.path.exists()
+            rows, known = self._load()
+            rows, now = dict(rows), int(time.time())
+            present = {t.id for t in tasks}
+            new = [t for t in tasks if t.status in OPEN_STATUSES and t.id not in rows]
+            changed = first or bool(new) or not known.issuperset(files)
+            just: set[str] = set()      # those that disappear right now
+            for k in [k for k, r in rows.items() if (k in present) == ("gone" in r)]:
+                changed = True
+                r = rows[k] = dict(rows[k])
+                if r.pop("gone", None) is None:
+                    r["gone"] = today
+                    just.add(k)
+            if not changed:
+                return
+            lost = {k: r for k, r in rows.items() if "gone" in r}
+            for t in new:
+                text = TaskStoreFile.text(t)
+                old = self._same(t.note, text, lost, just)
+                if old:
+                    row = {k: v for k, v in rows.pop(old).items() if k != "gone"}
+                    lost.pop(old)
+                else:
+                    row = self._date(t, first, known, files, today, now, lines or {})
+                rows[t.id] = {**row, "note": t.note, "text": text}
+            limit = (dt.date.fromisoformat(today) - dt.timedelta(days=self.KEEP)).isoformat()
+            self._save({k: r for k, r in rows.items() if r.get("gone", today) >= limit}, known | set(files))
+
+    @classmethod
+    def _same(cls, note: str, text: str, lost: dict, just: set) -> str | None:
+        """The task that disappeared and is now this one: moved to another note or with its text corrected (only if it
+        disappeared in this same change: days later, a similar text is another task)."""
+        here = {r["text"]: k for k, r in lost.items() if r["note"] == note}
+        if text in here:
+            return here[text]
+        if len(text) >= cls.TEXT_MIN and (k := next((k for k, r in lost.items() if r["text"] == text), None)):
+            return k
+        near = [x for x, k in here.items() if k in just]
+        best = LineDates.same(text, near) if near else None
+        return here[best] if best is not None else None
+
+    def _date(self, t: Task, first: bool, known: set, files: dict, today: str, now: int, lines: dict) -> dict:
+        if first:
+            v = ((lines.get(t.path) or {}).get("lines") or {}).get(LineDates.key(t.raw))
+            if v:
+                src = "note" if len(v) > 2 else "day" if v[0] % 86400 == 43200 else "time"
+                return {"at": v[0], "src": src}
+        elif t.path in known or t.note_created in (None, today):
+            changed = int(files.get(t.path, now))      # the save that brought the task
+            return {"at": changed if now - 7 * 86400 < changed <= now else now, "src": "time"}
+        # A note never seen before with an old date (renamed, restored…): its tasks are not from now.
+        return {"at": self.noon(t.note_created or today), "src": "note"}
+
+    def carry(self, old_id: str, t: Task) -> None:
+        with self.lock:
+            try:
+                rows, notes = self._load()
+            except ValueError:
+                return
+            if old_id != t.id and old_id in rows and t.id not in rows:
+                rows = dict(rows)
+                rows[t.id] = {**rows.pop(old_id), "note": t.note, "text": TaskStoreFile.text(t)}
+                self._save(rows, notes)
+
+    def of(self, t: Task) -> tuple[int | None, str | None]:
+        """The date in the note (➕) always wins; the time is added if it was that day."""
+        with self.lock:
+            try:
+                r = self._load()[0].get(t.id)
+            except ValueError:
+                r = None
+        if t.created:
+            try:
+                if r and r["src"] == "time" and self.day_of(r["at"]) == t.created:
+                    return r["at"], "time"
+                return self.noon(t.created), "day"
+            except ValueError:      # an impossible date, such as 2026-02-31
+                pass
+        if r:
+            return r["at"], r["src"]
+        return (self.noon(t.note_created), "note") if t.note_created else (None, None)
+
+
 class SyncState:
     def __init__(self, path: Path | None):
         self.path = path
@@ -1050,6 +1227,8 @@ class Vault:
         self.classes = TaskStoreFile(data_dir / "clases.json")
         self.dates = LineDates(data_dir / "fechas.json")
         self.covers = TaskStoreFile(data_dir / "caratulas.json")
+        self.added = AddedDates(data_dir / "creadas.json")
+        self.task_projects = TaskStoreFile(data_dir / "proyectos-tareas.json")
 
     def today(self) -> str:
         return dt.date.today().isoformat()
@@ -1104,6 +1283,17 @@ class Vault:
                 for t in ts:
                     t.note_created = created
             return [t for _, _, ts in fresh.values() for t in ts]
+
+    def track(self) -> list[Task]:
+        """The tasks, after recording when the new ones were written."""
+        with self.lock:
+            tasks = self.scan()
+            files = {rel: c[0] for rel, c in self.cache.items()}
+            try:
+                self.added.update(tasks, files, self.today(), None if self.added.path.exists() else self.dates.load())
+            except (ValueError, OSError) as e:      # a problem with the dates must not leave the app without tasks
+                print(f"added: {e}", flush=True)
+            return tasks
 
     def note_created(self, rel: str) -> str | None:
         """Note creation date: the one from Obsidian Sync; failing that, the date in the name
@@ -1198,6 +1388,101 @@ class Vault:
                 self._log({"op": "update", "path": rel, "line": idx + 1, "old": current, "new": new, "next": nxt})
         tasks = parse_file(rel, newline.join(lines))
         return next(t for t in tasks if t.line == idx + 1)
+
+    def plan(self, items: list[dict]) -> list[Task]:
+        """What goes before what, and dates. Each item is a task (`path`, `line`, `raw`) with `add` (tasks it will wait
+        for, given the same way), `remove` (🆔 it no longer waits for) and, if they change, `start` and `due`.
+        Everything is checked before the first line is written; the tasks waited for get a 🆔 if they had none."""
+        with self.lock:
+            tasks = self.scan()
+            by_place = {(t.path, t.line): t for t in tasks}
+            by_raw: dict[tuple[str, str], list[Task]] = {}
+            for t in tasks:
+                by_raw.setdefault((t.path, t.raw.strip()), []).append(t)
+
+            def find(ref: dict) -> Task:
+                rel, raw = unicodedata.normalize("NFC", ref["path"]), ref["raw"].strip()
+                t = by_place.get((rel, int(ref["line"])))
+                if t and t.raw.strip() == raw:
+                    return t
+                same = by_raw.get((rel, raw), [])
+                if len(same) != 1:
+                    raise NotFoundError(say("una tarea del plan cambió en la nota; vuelve a cargar", "a task of the plan changed in its note; load again"))
+                return same[0]
+
+            used = {u for t in tasks for u in [t.uid, *t.depends_on] if u}
+            new_uid: dict[tuple[str, int], str] = {}
+            waits: dict[tuple[str, int], list[str]] = {}
+            dates: dict[tuple[str, int], dict] = {}
+
+            def uid(t: Task) -> str:
+                key = (t.path, t.line)
+                if t.uid or key in new_uid:
+                    return t.uid or new_uid[key]
+                while (u := "".join(secrets.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(6))) in used:
+                    pass
+                used.add(u)
+                new_uid[key] = u
+                return u
+
+            for it in items:
+                t = find(it)
+                key = (t.path, t.line)
+                gone = set(it.get("remove") or [])
+                now = [u for u in waits.get(key, t.depends_on) if u not in gone]
+                for ref in it.get("add") or []:
+                    before = find(ref)
+                    if (before.path, before.line) == key:
+                        raise ValueError(say("una tarea no puede esperar a sí misma", "a task can’t wait for itself"))
+                    if uid(before) not in now:
+                        now.append(uid(before))
+                if now != t.depends_on or key in waits:
+                    waits[key] = now
+                for name in ("start", "due"):
+                    if name in it:
+                        set_date("- [ ] x", name, it[name])   # says no to a wrong date before anything is written
+                        dates.setdefault(key, {})[name] = it[name]
+
+            graph: dict[str, list[str]] = {}
+            for t in tasks:
+                key = (t.path, t.line)
+                name = t.uid or new_uid.get(key)
+                if name and t.status in OPEN_STATUSES:
+                    graph.setdefault(name, []).extend(waits.get(key, t.depends_on))
+            names = [by_place[key].uid or new_uid.get(key) for key in waits]   # an old loop elsewhere is not our business
+            if any(n and waits_for_itself(n, graph) for n in names):
+                raise ValueError(say("así una tarea acabaría esperando a sí misma", "that way a task would end up waiting for itself"))
+
+            changed: dict[str, dict[int, str]] = {}
+            for key in {*new_uid, *waits, *dates}:
+                line = by_place[key].raw
+                if key in new_uid:
+                    line = set_uid(line, new_uid[key])
+                if key in waits:
+                    line = set_depends(line, waits[key])
+                for name, value in dates.get(key, {}).items():
+                    line = set_date(line, name, value)
+                if line != by_place[key].raw:
+                    changed.setdefault(key[0], {})[key[1]] = line
+            ready = []
+            for rel, new_lines in changed.items():
+                p = self.safe_path(rel)
+                before = p.stat().st_mtime
+                content = p.read_text(encoding="utf-8")
+                newline = "\r\n" if "\r\n" in content else "\n"
+                lines = content.splitlines()
+                for n, line in new_lines.items():
+                    if n > len(lines) or lines[n - 1] != by_place[(rel, n)].raw:
+                        raise ConflictError(say("la nota cambió mientras se editaba; vuelve a intentarlo", "the note changed while it was being edited; try again"))
+                    lines[n - 1] = line
+                ready.append((rel, p, newline.join(lines) + (newline if content.endswith("\n") else ""), before, new_lines))
+            for rel, p, text, before, new_lines in ready:
+                self._backup(rel, p)
+                self._write(p, text, before)
+                for n, line in new_lines.items():
+                    self._log({"op": "plan", "path": rel, "line": n, "old": by_place[(rel, n)].raw, "new": line})
+            touched = {(rel, n) for rel, ls in changed.items() for n in ls}
+            return [t for t in self.scan() if (t.path, t.line) in touched]
 
     def move(self, rel: str, line_no: int, original: str, dest: str, before: dict | None) -> Task:
         """Moves the task (with its notes and subtasks) to another note or elsewhere in the same one.
@@ -1680,6 +1965,72 @@ class Vault:
         self.el.carry(old_id, t)
         self.classes.carry(old_id, t)
         self.covers.carry(old_id, t)
+        self.added.carry(old_id, t)
+        self.task_projects.carry(old_id, t)
+
+    # Projects: a note with several open tasks. The app works them out; here are only what the user decides about them
+    # (pinned, hidden, name), in proyectos.json, and the project of each loose task, in proyectos-tareas.json. The vault
+    # isn't touched.
+
+    @property
+    def projects_path(self) -> Path:
+        return self.data_dir / "proyectos.json"
+
+    def projects(self) -> dict:
+        """The first time, the projects of the areas and projects note are pinned, with their names."""
+        with self.lock:
+            if self.projects_path.exists():
+                try:
+                    d = json.loads(self.projects_path.read_text(encoding="utf-8"))
+                    return {"pinned": list(d["pinned"]), "hidden": list(d["hidden"]), "names": dict(d["names"])}
+                except (OSError, ValueError, KeyError, TypeError):   # broken: an error, so that nothing overwrites it
+                    raise ValueError(say("proyectos.json no se puede leer", "proyectos.json can’t be read"))
+        names: dict[str, str] = {}
+
+        def walk(nodes: list[dict], depth: int) -> None:
+            for n in nodes:
+                if n.get("completed"):
+                    continue
+                if depth and n.get("path") and n["link"]["type"] == "note":
+                    names.setdefault(n["path"], n["name"])
+                walk(n["children"], depth + 1)
+
+        walk(self.structure()["items"], 0)
+        return {"pinned": list(names), "hidden": [], "names": names}
+
+    def save_project(self, b: dict) -> dict:
+        """Changes one project: {path, pinned?, hidden?, name?}. An empty name goes back to the note's."""
+        path = unicodedata.normalize("NFC", str(b.get("path") or ""))
+        if not path.endswith(".md"):
+            raise ValueError(say("falta la nota del proyecto", "the project’s note is missing"))
+        with self.lock:
+            d = self.projects()
+            for key in ("pinned", "hidden"):
+                if key in b:
+                    d[key] = [p for p in d[key] if p != path] + ([path] if b[key] else [])
+            if "name" in b:
+                name = " ".join(str(b["name"] or "").split())[:80]
+                d["names"].pop(path, None)
+                if name:
+                    d["names"][path] = name
+            tmp = self.projects_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+            tmp.replace(self.projects_path)
+        self._log({"op": "project", **{k: b[k] for k in ("path", "pinned", "hidden", "name") if k in b}})
+        return d
+
+    def project_of(self, t: Task) -> str | None:
+        """Note of the project of a loose task; "" = looked at and none fits; None = not looked at yet."""
+        r = self.task_projects.get(t) if t.status in OPEN_STATUSES else None
+        return r["project"] if r else None
+
+    def save_task_projects(self, items: dict, by: str = "") -> dict:
+        """Task id → note of its project ("" = none)."""
+        tasks = {t.id: t for t in self.scan() if t.status in OPEN_STATUSES}
+        rows = {k: unicodedata.normalize("NFC", str(v or "")) for k, v in items.items() if k in tasks}
+        self.task_projects.put([(tasks[k], {"project": v}) for k, v in rows.items()], by)
+        self._log({"op": "task-project", "saved": len(rows), "skipped": len(items) - len(rows), "by": by})
+        return {"saved": len(rows), "skipped": [k for k in items if k not in rows]}
 
     # Task covers: one image per task, in caratulas/ (outside the vault); the table, in caratulas.json. Removing them
     # leaves them in "removed" (no image is deleted).
@@ -2198,6 +2549,8 @@ def task_json(t: Task, vault: Vault | None = None) -> dict:
         d["el_srv"], d["el_why"] = vault.el_of(t)
         d["cls"] = vault.class_of(t)
         d["cover"] = vault.cover_of(t)
+        d["proj"] = vault.project_of(t)
+        d["added"], d["added_src"] = vault.added.of(t)
     return d
 
 
@@ -2250,6 +2603,8 @@ class Handler(BaseHTTPRequestHandler):
                 b = self._body()  # text, path, notes, heading, start/due/scheduled/priority
                 t = self.vault.create(b.get("text", ""), b, b.get("path"), b.get("notes") or "")
                 return self._send(201, task_json(t, self.vault))
+            if method == "POST" and url.path == "/tasks/plan":
+                return self._send(200, {"tasks": [task_json(t, self.vault) for t in self.vault.plan(list(self._body().get("items") or []))]})
             if method == "POST" and url.path == "/tasks/move":
                 b = self._body()
                 t = self.vault.move(b["path"], int(b["line"]), b["raw"], b["dest"], b.get("before"))
@@ -2274,6 +2629,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, task_json(t, self.vault) if t else {"restored": str(b["id"])})
             if method == "GET" and url.path == "/structure":
                 return self._send(200, self.vault.structure())
+            if method == "GET" and url.path == "/projects":
+                return self._send(200, self.vault.projects())
+            if method == "POST" and url.path == "/projects":
+                return self._send(200, self.vault.save_project(self._body()))
+            if method == "POST" and url.path == "/tasks/project":
+                b = self._body()
+                return self._send(200, self.vault.save_task_projects(dict(b.get("items") or {}), str(b.get("by") or "")))
             if method == "PUT" and url.path == "/structure":
                 b = self._body()
                 return self._send(200, self.vault.save_structure(b.get("items") or [], b.get("mtime")))
@@ -2387,7 +2749,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(400, {"error": say(f"petición no válida: {e}", f"invalid request: {e}")})
 
     def _list(self, q: dict) -> None:
-        tasks = self.vault.scan()
+        tasks = self.vault.track()
         which = q.get("status", ["open"])[0]
         done_since = q.get("done_since", [None])[0]
         if which == "open":
@@ -2396,7 +2758,7 @@ class Handler(BaseHTTPRequestHandler):
             tasks = [t for t in tasks if t.status not in OPEN_STATUSES and (not done_since or (t.done or t.cancelled or "") >= done_since)]
         elif which != "all":
             tasks = []  # e.g. status=none: check the token without downloading anything
-        etag = '"' + hashlib.sha1(json.dumps([(t.id, t.raw, t.note_created, self.vault.el_of(t), self.vault.class_of(t), self.vault.cover_of(t)) for t in tasks]).encode()).hexdigest()[:20] + '"'
+        etag = '"' + hashlib.sha1(json.dumps([(t.id, t.raw, t.note_created, self.vault.el_of(t), self.vault.class_of(t), self.vault.cover_of(t), self.vault.project_of(t), self.vault.added.of(t)) for t in tasks]).encode()).hexdigest()[:20] + '"'
         if self.headers.get("If-None-Match") == etag:
             self.send_response(304)
             self.send_header("ETag", etag)
@@ -2423,6 +2785,7 @@ def watch_dates(vault: Vault, every: int = 60) -> None:
     while True:
         try:
             vault.dates.watch(vault.watched_notes())
+            vault.track()
             last = None
         except Exception as e:  # noqa: BLE001: a failure here must not stop the server
             if str(e) != last:

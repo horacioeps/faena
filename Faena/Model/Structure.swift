@@ -192,7 +192,7 @@ enum SortKey: String, CaseIterable, Identifiable {
     func dateValue(_ t: TaskItem) -> String? {
         switch self {
         case .start: t.start
-        case .created: t.created
+        case .created: t.addedDay
         case .noteCreated: t.note_created
         case .due: t.due
         case .scheduled: t.scheduled
@@ -256,7 +256,7 @@ enum SortKey: String, CaseIterable, Identifiable {
         switch self {
         case .auto: nil
         case .start: t.start
-        case .created: t.created
+        case .created: t.addedDate.map { String(format: "%012d", max(0, Int($0.timeIntervalSince1970))) }
         case .due: t.due
         case .scheduled: t.scheduled
         case .priority: t.priority.map { String($0.rank) }
@@ -281,15 +281,16 @@ enum SortKey: String, CaseIterable, Identifiable {
 
     func sorted(_ tasks: [TaskItem], ascending: Bool) -> [TaskItem] {
         guard self != .auto else { return tasks }
-        return tasks.sorted { a, b in
-            switch (value(a), value(b)) {
+        // Each value is worked out once: inside the comparison it would be thousands of times.
+        return tasks.map { (task: $0, value: value($0)) }.sorted { a, b in
+            switch (a.value, b.value) {
             case let (x?, y?):
                 if x != y { return ascending ? x < y : x > y }
-                return tieBreak(a, b)
+                return tieBreak(a.task, b.task)
             case (_?, nil): return true
             case (nil, _?): return false
-            case (nil, nil): return tieBreak(a, b)
+            case (nil, nil): return tieBreak(a.task, b.task)
             }
-        }
+        }.map(\.task)
     }
 }

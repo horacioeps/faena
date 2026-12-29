@@ -272,6 +272,65 @@ class VaultHTTPTests(unittest.TestCase):
         st, t3 = self.call("PATCH", "/tasks/" + t["id"], {"path": t["path"], "line": t["line"], "raw": t["raw"], "changes": {"text": "otro texto"}})
         self.assertEqual((t3["text"], t3["cls"]), ("otro texto", want))
 
+    def test_added_dates(self):
+        import datetime as dt, time
+        p = self.root / "Inbox" / "Proyecto.md"
+        get = lambda: {t["text"]: t for t in self.call("GET", "/tasks")[1]["tasks"]}
+        first = get()
+        # The ➕ of the note, only the day; without it, the date of the note, marked as such.
+        t = first["Llamar a Marta #work"]
+        self.assertEqual((dt.datetime.fromtimestamp(t["added"], dt.timezone.utc).isoformat(), t["added_src"]), ("2026-10-12T12:00:00+00:00", "day"))
+        old = next(t for t in first.values() if not t["created"])
+        self.assertEqual(old["added_src"], "note")
+        # Written in Obsidian, without ➕: its time.
+        p.write_text(p.read_text(encoding="utf-8") + "\n- [ ] Regar las plantas del patio\n", encoding="utf-8")
+        new = get()["Regar las plantas del patio"]
+        self.assertEqual((new["added_src"], abs(new["added"] - time.time()) < 60), ("time", True))
+        # Corrected or moved, it keeps it.
+        stamp = new["added"] - 3600
+        rows, notes = self.vault.added._load()
+        self.vault.added._save({**rows, new["id"]: {**rows[new["id"]], "at": stamp}}, notes)
+        p.write_text(p.read_text(encoding="utf-8").replace("plantas del patio", "plantas del patio grande"), encoding="utf-8")
+        self.assertEqual(get()["Regar las plantas del patio grande"]["added"], stamp)
+        p.write_text(p.read_text(encoding="utf-8").replace("- [ ] Regar las plantas del patio grande\n", ""), encoding="utf-8")
+        get()
+        (self.root / "Inbox" / "Casa.md").write_text("- [ ] Regar las plantas del patio grande\n", encoding="utf-8")
+        moved = get()["Regar las plantas del patio grande"]
+        self.assertEqual(moved["added"], stamp)
+        # Changed from the app.
+        r = self.call("PATCH", "/tasks/" + moved["id"], {"path": moved["path"], "line": moved["line"], "raw": moved["raw"], "changes": {"text": "otra cosa"}})[1]
+        self.assertEqual((r["text"], r["added"]), ("otra cosa", stamp))
+        # The rest hasn't changed, and a broken file neither stops the list nor is overwritten.
+        self.assertEqual(get()[old["text"]]["added"], old["added"])
+        self.vault.added.path.write_text("{", encoding="utf-8")
+        self.assertIn(old["text"], get())
+        self.assertEqual(self.vault.added.path.read_text(encoding="utf-8"), "{")
+
+    def test_task_projects(self):
+        t = self.call("GET", "/tasks")[1]["tasks"][0]
+        self.assertIsNone(t["proj"])
+        st, r = self.call("POST", "/tasks/project", {"by": "x", "items": {t["id"]: "Work/a.md", "nada": "Work/a.md"}})
+        self.assertEqual((st, r["saved"], r["skipped"]), (200, 1, ["nada"]))
+        st, t2 = self.call("PATCH", "/tasks/" + t["id"], {"path": t["path"], "line": t["line"], "raw": t["raw"], "changes": {"text": "otro texto"}})
+        self.assertEqual((t2["text"], t2["proj"]), ("otro texto", "Work/a.md"))
+        self.call("POST", "/tasks/project", {"items": {t2["id"]: ""}})
+        self.assertEqual(next(x for x in self.call("GET", "/tasks")[1]["tasks"] if x["id"] == t2["id"])["proj"], "")
+
+    def test_project_prefs(self):
+        note = self.call("GET", "/tasks")[1]["tasks"][0]["path"]
+        s = self.call("GET", "/structure")[1]
+        st, _ = self.call("PUT", "/structure", {"mtime": s["mtime"], "items": [{"name": "Area", "children": [
+            {"name": "Mi proyecto", "link": {"type": "note", "target": note[:-3]}, "children": []}]}]})
+        self.assertEqual(st, 200)
+        # The first time, those of the areas and projects note.
+        self.assertEqual(self.call("GET", "/projects")[1], {"pinned": [note], "hidden": [], "names": {note: "Mi proyecto"}})
+        st, d = self.call("POST", "/projects", {"path": "x/Otra.md", "pinned": True, "name": " Otra  cosa "})
+        self.assertEqual((st, d["pinned"], d["names"]["x/Otra.md"]), (200, [note, "x/Otra.md"], "Otra cosa"))
+        d = self.call("POST", "/projects", {"path": note, "pinned": False, "hidden": True, "name": ""})[1]
+        self.assertEqual(d, {"pinned": ["x/Otra.md"], "hidden": [note], "names": {"x/Otra.md": "Otra cosa"}})
+        self.assertEqual(self.call("GET", "/projects")[1], d)
+        self.assertEqual(self.call("POST", "/projects", {"pinned": True})[0], 400)
+
     def test_covers(self):
         import base64
         t = self.call("GET", "/tasks")[1]["tasks"][0]
@@ -533,6 +592,52 @@ class VaultHTTPTests(unittest.TestCase):
         # The notes for «Llamar a Marta» don't exist: its subtask doesn't count as a note.
         j = next(t for t in data["tasks"] if t["text"].startswith("Llamar"))
         self.assertEqual(j["notes"], "")
+
+    def _named(self, *names):
+        _, data = self.call("GET", "/tasks")
+        return [{k: next(t for t in data["tasks"] if t["text"].startswith(n))[k] for k in ("path", "line", "raw")} for n in names]
+
+    def test_plan_links_tasks_as_the_tasks_plugin(self):
+        p = self.root / "Inbox" / "Proyecto.md"
+        before = p.read_text(encoding="utf-8")
+        marta, block, bill = self._named("Llamar", "Con bloque", "Pagar")
+        status, data = self.call("POST", "/tasks/plan", {"items": [
+            {**block, "add": [marta, bill], "start": "2026-12-01", "due": "2026-12-03"}, {**bill, "add": [marta]}]})
+        self.assertEqual(status, 200)
+        by = {t["text"]: t for t in data["tasks"]}
+        m, b, r = by["Llamar a Marta #work"], by["Con bloque"], by["Pagar recibo"]
+        self.assertRegex(m["uid"], "^[a-z0-9]{6}$")
+        self.assertEqual((b["depends_on"], r["depends_on"], b["uid"]), ([m["uid"], r["uid"]], [m["uid"]], None))
+        self.assertEqual(b["raw"], f"- [ ] Con bloque 🛫 2026-12-01 ⛔ {m['uid']},{r['uid']} 📅 2026-12-03 ^abc-1")
+        self.assertEqual(r["recurrence"], "every month")
+        after = p.read_text(encoding="utf-8")
+        self.assertEqual(len([1 for x, y in zip(before.splitlines(), after.splitlines()) if x != y]), 3)
+        # Removing the links leaves the rest of the line as it was.
+        block = self._named("Con bloque")[0]
+        status, data = self.call("POST", "/tasks/plan", {"items": [{**block, "remove": [m["uid"], r["uid"]]}]})
+        self.assertEqual(data["tasks"][0]["raw"], "- [ ] Con bloque 🛫 2026-12-01 📅 2026-12-03 ^abc-1")
+
+    def test_plan_refuses_loops_and_writes_nothing(self):
+        p = self.root / "Inbox" / "Proyecto.md"
+        a, b, c = self._named("Llamar", "Con bloque", "Pagar")
+        before = p.read_text(encoding="utf-8")
+        for items in ([{**a, "add": [a]}], [{**a, "add": [b]}, {**b, "add": [c]}, {**c, "add": [a]}], [{**a, "add": [b], "due": "mañana"}]):
+            status, _ = self.call("POST", "/tasks/plan", {"items": items})
+            self.assertEqual((status, p.read_text(encoding="utf-8")), (400, before))
+        status, _ = self.call("POST", "/tasks/plan", {"items": [{**a, "add": [{**b, "raw": "- [ ] Otra cosa"}]}]})
+        self.assertEqual((status, p.read_text(encoding="utf-8")), (409, before))
+
+    def test_repeated_tasks_are_told_apart_by_their_line(self):
+        _, data = self.call("GET", "/tasks")
+        one, two = [{k: t[k] for k in ("path", "line", "raw")} for t in data["tasks"] if t["text"] == "Repetida"]
+        status, data = self.call("POST", "/tasks/plan", {"items": [{**two, "add": [one]}]})
+        self.assertEqual((status, [t["line"] for t in data["tasks"]]), (200, [one["line"], two["line"]]))
+
+    def test_next_occurrence_has_no_dependencies(self):
+        line = "- [ ] C 🆔 ab12cd ⛔ xx11yy, zz 🔁 every month 📅 2026-01-31"
+        t = fs.parse_file("a.md", line)[0]
+        self.assertEqual((t.uid, t.depends_on, t.recurrence, t.text), ("ab12cd", ["xx11yy", "zz"], "every month", "C"))
+        self.assertEqual(fs.next_occurrence(line, TODAY), "- [ ] C 🔁 every month 📅 2026-02-28")
 
     def test_reminder_and_recurrence_changes(self):
         line = "- [ ] Algo 📅 2026-11-05 ^b1"

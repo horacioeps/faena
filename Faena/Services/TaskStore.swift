@@ -78,7 +78,7 @@ final class TaskStore {
 
     var isFiltering: Bool { tagFilter != nil || !priorityFilter.isEmpty || noPriorityFilter || !elFilter.isEmpty }
 
-    // MARK: - Sorting (shared by all lists)
+    // MARK: - Sorting (shared by all lists except «Todas»)
 
     var sortKey: SortKey = SortKey(rawValue: UserDefaults.standard.string(forKey: "sortKey") ?? "") ?? .auto {
         didSet { UserDefaults.standard.set(sortKey.rawValue, forKey: "sortKey") }
@@ -88,31 +88,78 @@ final class TaskStore {
     }
 
     /// Show the creation date (➕) in each row. Turned on in the sort menu.
-    var showCreated: Bool = UserDefaults.standard.bool(forKey: "showCreated") {
-        didSet { UserDefaults.standard.set(showCreated, forKey: "showCreated") }
+    var showCreated: Bool = UserDefaults.standard.object(forKey: "tareas.creada") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showCreated, forKey: "tareas.creada") }
     }
 
     /// Column view (Mac only), as in Thunderbird. Applies to all lists.
     var columnsMode: Bool = UserDefaults.standard.object(forKey: "columnsMode") as? Bool ?? true {
         didSet { UserDefaults.standard.set(columnsMode, forKey: "columnsMode") }
     }
-    /// Order, widths and visible columns: the same in all lists.
+    /// Order, widths and visible columns of the lists that don't have their own.
     var columns: ColumnLayout = ColumnLayout.load() {
         didSet { if columns != oldValue { columns.save() } }
     }
+    private(set) var columnsByView: [String: ColumnLayout] = ColumnLayout.loadViews() {
+        didSet { if columnsByView != oldValue { ColumnLayout.saveViews(columnsByView) } }
+    }
 
-    /// One tap picks the criterion; another tap on the same one reverses the direction.
-    func tapSort(_ key: SortKey) {
-        if sortKey == key, key != .auto {
-            sortAscending.toggle()
-        } else {
-            sortKey = key
-            sortAscending = key.defaultAscending
+    func columns(in view: String) -> ColumnLayout { columnsByView[view] ?? columns }
+
+    /// From the first change, that list has its own columns.
+    func editColumns(in view: String, _ change: (inout ColumnLayout) -> Void) {
+        var l = columns(in: view)
+        change(&l)
+        if l != columns(in: view) { columnsByView[view] = l }
+    }
+
+    func useColumnsEverywhere(_ view: String) {
+        columns = columns(in: view)
+        columnsByView = [:]
+    }
+
+    /// `nil`: back to the general ones.
+    func resetColumns(in view: String) { columnsByView[view] = nil }
+
+    /// «Todas» always starts from newest to oldest and has its own order; the other lists share theirs.
+    struct SortChoice: Equatable { var key: SortKey; var ascending: Bool }
+
+    private var allSort: SortChoice = {
+        let d = UserDefaults.standard
+        guard let k = d.string(forKey: "todas.orden").flatMap(SortKey.init) else { return SortChoice(key: .created, ascending: false) }
+        return SortChoice(key: k, ascending: d.bool(forKey: "todas.ascendente"))
+    }() {
+        didSet {
+            UserDefaults.standard.set(allSort.key.rawValue, forKey: "todas.orden")
+            UserDefaults.standard.set(allSort.ascending, forKey: "todas.ascendente")
         }
     }
 
-    var sectionContext: SectionContext {
-        SectionContext(today: today, structure: structure, sort: sortKey, ascending: sortAscending)
+    /// The list in view, for the menu bar.
+    var frontView = "general"
+
+    func sort(in view: String) -> SortChoice {
+        view == SmartList.all.rawValue ? allSort : SortChoice(key: sortKey, ascending: sortAscending)
+    }
+
+    func setSort(_ s: SortChoice, in view: String) {
+        if view == SmartList.all.rawValue {
+            allSort = s.key == .auto ? SortChoice(key: .created, ascending: false) : s
+        } else {
+            sortKey = s.key
+            sortAscending = s.ascending
+        }
+    }
+
+    /// One tap picks the criterion; another tap on the same one reverses the direction.
+    func tapSort(_ key: SortKey, in view: String) {
+        let now = sort(in: view)
+        setSort(SortChoice(key: key, ascending: now.key == key ? !now.ascending : key.defaultAscending), in: view)
+    }
+
+    func sectionContext(in view: String) -> SectionContext {
+        let s = sort(in: view)
+        return SectionContext(today: today, structure: structure, sort: s.key, ascending: s.ascending)
     }
 
     func clearFilters() {
@@ -326,12 +373,13 @@ final class TaskStore {
             // Only if it changed: assigning the same value redraws the sidebar and all the rows (stutter when
             // scrolling).
             if let s = try? await api.structure() { let new = s.indexed(); if new != structure { structure = new } }
+            if let p = try? await api.projects(), p != projectPrefs { projectPrefs = p }
             saveCache()
             lastSync = Date()
             Task { await loadNotifications() }
             Task { await loadSummaries() }
             Task { await scoreNewTasks() }
-            Task { await classifyToday(); await processBlocks(); await subdivide() }
+            Task { await classifyToday(); await assignProjects(); await processBlocks(); await subdivide() }
             if !diaryLoaded { Task { await loadDiary(silent: true) } }   // for the sidebar count
             if message?.hasPrefix(tr("Sin conexión")) == true { message = nil }
             if link != .ok { link = .ok }
@@ -463,7 +511,7 @@ final class TaskStore {
         await saveStructure(structure.replacing(node.key, with: n))
     }
 
-    /// Completed projects and areas (for Registro).
+    /// Completed projects and areas (for Completadas).
     var completedNodes: [StructureNode] { structure.flattened.filter { $0.completed != nil } }
 
     func setPriority(_ t: TaskItem, _ p: Priority?) {
@@ -638,6 +686,192 @@ final class TaskStore {
             if let s = try? await api.structure() { structure = s.indexed() }
             return false
         }
+    }
+
+    // MARK: - Plan of a project (what goes before what; Model/TaskTree.swift)
+
+    var planProposal: PlanProposal?
+    private(set) var planAsking: String?
+    private(set) var planSaving = false
+
+    /// All its open tasks, whatever the filters say: the plan is the same as in Hypercoder.
+    func planTasks(_ path: String) -> [TaskItem] {
+        let board = projectBoard, open = tasks.filter(\.isOpen)
+        return open.filter { $0.path == path }.sorted { $0.line < $1.line }
+            + open.filter { $0.path != path && board.proposed[$0.id] == path }.sorted { ($0.path, $0.line) < ($1.path, $1.line) }
+    }
+
+    func askPlan(_ path: String) async {
+        guard planAsking == nil else { return }
+        planAsking = path
+        planProposal = nil
+        defer { planAsking = nil }
+        let all = planTasks(path), some = Array(all.prefix(AIRunner.onDevice ? 40 : 150))
+        let items = TaskTree.gather(all.map(\.inTree), among: tasks.filter(\.isOpen).map(\.inTree))
+        let size = AIRunner.onDevice ? 120 : 400
+        let prompt = TreeIdea.prompt(some.map { t in
+            (title: String(t.title.prefix(size)), notes: String(Eliminator.userNotes(t.notes).prefix(size)),
+             more: [t.start.map { "start \($0)" }, t.due.map { "due \($0)" }].compactMap { $0 }.joined(separator: ", "))
+        }, project: projectName(path), today: today, language: AppLanguage.isEnglish ? "English" : "Spanish")
+        do {
+            let answer = try await AIRunner.ask(prompt, system: "You put a person's tasks in order. You answer only with valid JSON, without text around it.")
+            guard let idea = TreeIdea.read(answer, ids: some.map(\.id), tree: TaskTree(items)) else {
+                message = tr("La IA no devolvió una respuesta que se pueda leer. Prueba otra vez.")
+                return
+            }
+            if idea.links.isEmpty { message = tr("La IA no ha encontrado ninguna tarea que tenga que esperar a otra.") } else {
+                planProposal = PlanProposal(project: path, idea: idea, left: all.count - some.count)
+            }
+        } catch { message = error.localizedDescription }
+    }
+
+    func acceptPlan(_ items: [TaskTree.Item]) {
+        guard let p = planProposal else { return }
+        var changes: [String: PlanChange] = [:]
+        for l in p.links {
+            guard let t = task(id: l.task), let b = task(id: l.before) else { continue }
+            changes[t.id, default: PlanChange(task: t)].add.append(b)
+        }
+        if p.writesDates {
+            for (id, when) in TreeIdea.dates(TreeIdea.applied(p.links, to: items), days: p.idea.days, today: today) {
+                guard let t = task(id: id) else { continue }
+                changes[id, default: PlanChange(task: t)].start = when.start
+                changes[id]?.due = when.due
+            }
+        }
+        savePlan(Array(changes.values)) { self.planProposal = nil }
+    }
+
+    func savePlan(_ list: [(TaskItem, [TaskItem], [String])]) {
+        savePlan(list.map { PlanChange(task: $0.0, add: $0.1, remove: $0.2) })
+    }
+
+    private func savePlan(_ list: [PlanChange], then: @escaping () -> Void = {}) {
+        guard !list.isEmpty, !planSaving, let api = APIClient.fromSettings() else { return }
+        planSaving = true
+        Task {
+            defer { planSaving = false }
+            await sendChain?.value   // changes in flight would leave the lines out of date
+            do {
+                let saved = try await api.plan(list.map { c in c.json { self.task(id: $0.id) ?? $0 } })
+                for t in saved { replace(t, oldID: t.id) }
+                etag = nil
+                saveCache()
+                then()
+                refreshSoon()
+            } catch {
+                message = tr("No se pudo guardar el plan: \(error.localizedDescription)")
+                await refresh()
+            }
+        }
+    }
+
+    // MARK: - Projects (notes with several open tasks)
+
+    private(set) var projectPrefs = ProjectPrefs()
+
+    /// Goes through all the tasks: each view asks for it once per redraw.
+    var projectBoard: ProjectBoard { ProjectBoard(tasks: tasks, prefs: projectPrefs, today: today) }
+
+    func projectName(_ path: String) -> String {
+        path.isEmpty ? tr("Sin proyecto") : projectPrefs.names[path] ?? ProjectBoard.defaultName(path)
+    }
+
+    /// The project as a node, so the task list treats it like any note.
+    func projectNode(_ path: String) -> StructureNode? {
+        guard !path.isEmpty else { return nil }
+        var n = StructureNode(name: projectName(path), link: NodeLink(type: .note, target: String(path.dropLast(3))))
+        n.path = path
+        n.key = "proyecto:" + path
+        n.depth = 1
+        return n
+    }
+
+    /// Open tasks of the project's note and the loose ones proposed for it. Empty path: the loose ones without a project.
+    func items(inProject path: String) -> [TaskItem] {
+        let board = projectBoard
+        return tasks.filter { t in
+            guard justCompleted.contains(t.id) || (t.isOpen && passesFilters(t)) else { return false }
+            return path.isEmpty ? board.orphans.contains(t.id) : t.path == path || board.proposed[t.id] == path
+        }
+    }
+
+    /// By the note's headings and, at the end, what the AI proposes from other notes.
+    func projectSections(_ path: String, _ items: [TaskItem]) -> [TaskSection] {
+        guard let node = projectNode(path) else { return SmartList.byNote(items, sectionContext(in: "project")) }
+        var single = node
+        single.children = []
+        var c = sectionContext(in: "project")
+        c.structure = Structure(file: "", mtime: nil, items: [single])
+        var out = node.sections(for: items.filter { $0.path == path }, c)
+        let loose = items.filter { $0.path != path }
+        if !loose.isEmpty {
+            out.append(TaskSection(id: node.key + "#ia", title: tr("De otras notas (propuestas por la IA)"),
+                                   tasks: SortKey.created.sorted(loose, ascending: false)))
+        }
+        return out
+    }
+
+    func setProject(_ path: String, pinned: Bool? = nil, hidden: Bool? = nil, name: String? = nil) async {
+        guard let api = APIClient.fromSettings() else { return }
+        do {
+            projectPrefs = try await api.setProject(path, pinned: pinned, hidden: hidden, name: name)
+            saveCache()
+        } catch {
+            message = tr("No se pudo guardar el proyecto: \(error.localizedDescription)")
+        }
+    }
+
+    /// The project of a loose task, chosen by hand (empty = none). The AI doesn't look at it again.
+    func setTaskProject(_ t: TaskItem, _ path: String) async {
+        guard let api = APIClient.fromSettings() else { return }
+        do {
+            try await api.saveTaskProjects([t.id: path], by: "manual")
+            if let i = tasks.firstIndex(where: { $0.id == t.id }) { tasks[i].proj = path }
+            saveCache()
+        } catch {
+            message = tr("No se pudo guardar el proyecto: \(error.localizedDescription)")
+        }
+    }
+
+    @ObservationIgnored private var assigningProjects = false
+    @ObservationIgnored private var assignTried: Set<String> = []
+    @ObservationIgnored private var assignRetry = Date.distantPast
+    @ObservationIgnored private var unassignedSince: [String: Date] = [:]
+
+    /// Mac: after each reload, a project for the loose tasks that don't have one yet. Subtasks go with their parent.
+    private func assignProjects() async {
+        #if os(macOS)
+        guard Bundle.main.bundleIdentifier != nil, UserDefaults.standard.object(forKey: "tareas.clasesAuto") as? Bool ?? AppSettings.aiByDefault,
+              !assigningProjects, Date() >= assignRetry, !AIRunner.onDevice, let api = APIClient.fromSettings() else { return }
+        let board = projectBoard
+        let projects = board.all
+        let now = Date()
+        let missing = tasks.filter { $0.isOpen && $0.proj == nil && $0.parent == nil && board.orphans.contains($0.id) && !assignTried.contains($0.id) }
+        for t in missing where unassignedSince[t.id] == nil { unassignedSince[t.id] = now }
+        // Today's tasks wait a minute, in case the user is still typing them.
+        let ready = missing.filter { $0.created != today || now.timeIntervalSince(unassignedSince[$0.id] ?? now) >= 60 }
+        guard !ready.isEmpty, !projects.isEmpty else { return }
+        assigningProjects = true
+        defer { assigningProjects = false }
+        let day = today
+        do {
+            try await AIRunner.inBatches(ready, size: 40, parallel: 2, work: { batch -> ([TaskItem], [String: String]) in
+                let raw = try AIRunner.decode(ProjectAdvisor.Raw.self, try await AIRunner.ask(ProjectAdvisor.prompt(batch, projects), system: ProjectAdvisor.system))
+                let out = ProjectAdvisor.parse(raw, batch, projects)
+                if !out.isEmpty { try await api.saveTaskProjects(out, by: "faena-mac \(day)") }
+                return (batch, out)
+            }, done: { [self] batch, out in
+                assignTried.formUnion(batch.map(\.id))
+                var next = tasks
+                for i in next.indices { if let p = out[next[i].id] { next[i].proj = p } }
+                tasks = next
+                saveCache()
+            })
+        } catch {
+            assignRetry = Date().addingTimeInterval(900)   // no network, no Claude or usage limit
+        }
+        #endif
     }
 
     // MARK: - Daily notes (blocks from the last 14)
@@ -1493,6 +1727,7 @@ final class TaskStore {
         var pending: [PendingChange]
         var structure: Structure?
         var summaries: [String: TaskSummary]?
+        var projects: ProjectPrefs?
     }
 
     private var cacheURL: URL {
@@ -1508,13 +1743,14 @@ final class TaskStore {
         pending = c.pending
         if let s = c.structure { structure = s.indexed() }
         if let m = c.summaries { summaries = m }
+        if let p = c.projects { projectPrefs = p }
     }
 
     @ObservationIgnored private var cacheWrite: Task<Void, Never>?
 
     private func saveCache() {
         // Encoding about 2,000 tasks is slow: done off the main thread so the list doesn't stall.
-        let c = Cache(today: today, tasks: tasks, pending: pending, structure: structure, summaries: summaries)
+        let c = Cache(today: today, tasks: tasks, pending: pending, structure: structure, summaries: summaries, projects: projectPrefs)
         let url = cacheURL
         // Queued: each write waits for the previous one, so a stale copy never wins.
         let previous = cacheWrite

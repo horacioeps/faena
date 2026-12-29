@@ -58,11 +58,12 @@ struct FaenaApp: App {
                     }
                 }
                 Divider()
-                Picker("Ordenar por", selection: Binding(get: { store.sortKey }, set: { store.tapSort($0) })) {
+                Picker("Ordenar por", selection: Binding(get: { store.sort(in: store.frontView).key }, set: { store.tapSort($0, in: store.frontView) })) {
                     ForEach(SortKey.allCases) { Text($0.label).tag($0) }
                 }
-                Button(store.sortAscending ? "Invertir orden (ahora ↑)" : "Invertir orden (ahora ↓)") { store.sortAscending.toggle() }
-                    .disabled(store.sortKey == .auto)
+                let sort = store.sort(in: store.frontView)
+                Button(sort.ascending ? "Invertir orden (ahora ↑)" : "Invertir orden (ahora ↓)") { store.tapSort(sort.key, in: store.frontView) }
+                    .disabled(sort.key == .auto)
                 Toggle("Mostrar la fecha de creación", isOn: Binding(get: { store.showCreated }, set: { store.showCreated = $0 }))
                 Divider()
                 Button("Quitar filtros") { store.clearFilters() }

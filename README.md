@@ -21,7 +21,9 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 ## What it does
 
 - **Lists:** Inbox, Today (with overdue on top and This evening), Upcoming by day, Anytime, Someday, by note, and a log of what you finished.
-- **Areas, projects and subprojects** tied to a note or a folder, kept in a note you can edit by hand.
+- **Projects with no setup:** every note with 3 open tasks or more is a project. Pin, rename or hide them.
+- **A tree and a calendar in each project:** what can be done now and what waits for another task. It is written in the note with the signs of Obsidian's Tasks plugin (🆔 and ⛔), and [Hypercoder](https://github.com/horacioeps/hypercoder) shows the same plan.
+- **All tasks, newest first**, with the date each one was created.
 - **Quick to move through:** keyboard shortcuts on the Mac, swipes on iPhone and iPad, several tasks at once, and a snooze sheet with a calendar.
 - **List or columns** on the Mac, with the columns you choose. Groups fold and unfold one level at a time.
 - **Filters** by tag, priority and elimination score, the same in every list.
@@ -48,6 +50,7 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 Off until you turn it on in Settings. On the Mac it uses [Claude Code](https://claude.com/claude-code) with your own account; on iPhone and iPad, Apple's on-device model.
 
 - **Groups for Today** by topic, effort, urgency or kind of action, with related and repeated tasks.
+- **The order of a project:** which tasks wait for others and how long each takes. You take off what you don't agree with.
 - **Elimination score:** how likely it is that a task no longer matters, and why.
 - **Suggestions** for each block of your daily notes, and “What do I do now?” for the time and energy you have.
 

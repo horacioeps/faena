@@ -325,6 +325,7 @@ struct TaskCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .help(Eliminator.help(task))
             }
+            if task.addedDate != nil { Text(task.addedHelp).foregroundStyle(.secondary) }
             if task.isOpen { RelatedBox(task: task, open: { t in save(); openTask(t) }) }
             HStack(spacing: Gap.l) {
                 Button(showContext ? "Ocultar contexto" : "Ver contexto") { toggleContext() }
