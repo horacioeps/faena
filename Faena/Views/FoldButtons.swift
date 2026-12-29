@@ -61,3 +61,47 @@ struct FoldChevron: View {
             .foregroundStyle(.secondary)
     }
 }
+
+/// In the header of a section: a button that folds or unfolds all of them, and the same in its menu. There's no need to go
+/// back to the top of a long list.
+private struct FoldAllHere: ViewModifier {
+    let id: String
+    let open: Bool
+    /// Only asked for on click: working it out for every header would be slow.
+    let tree: () -> FoldTree
+    let apply: (FoldTree.Change) -> Void
+
+    func body(content: Content) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            content
+            Button { run(open ? tree().foldAll : tree().unfoldAll) } label: {
+                Image(systemName: open ? "rectangle.compress.vertical" : "rectangle.expand.vertical")
+                    .textRole(.meta)
+                    .foregroundStyle(.secondary)
+                    #if os(iOS)
+                    .frame(width: 40, height: 32)
+                    #else
+                    .frame(width: 26, height: 20)
+                    #endif
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(open ? tr("Plegar todas las secciones") : tr("Desplegar todas las secciones"))
+            .help(open ? tr("Plegar todas las secciones") : tr("Desplegar todas las secciones"))
+        }
+        .contextMenu {
+            Button("Plegar todo", systemImage: "rectangle.compress.vertical") { run(tree().foldAll) }
+            Button("Desplegar todo", systemImage: "rectangle.expand.vertical") { run(tree().unfoldAll) }
+            Button("Dejar abierta solo esta", systemImage: "scope") { run(tree().only(id)) }
+        }
+    }
+
+    private func run(_ c: FoldTree.Change) { withAnimation(.snappy) { apply(c) } }
+}
+
+extension View {
+    @ViewBuilder func foldAllHere(_ on: Bool, _ id: String, open: Bool, tree: @escaping () -> FoldTree,
+                                  apply: @escaping (FoldTree.Change) -> Void) -> some View {
+        if on { modifier(FoldAllHere(id: id, open: open, tree: tree, apply: apply)) } else { self }
+    }
+}

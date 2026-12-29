@@ -442,9 +442,18 @@ struct TaskListView: View {
         }
 
         if let projectPath, showsPlan {
-            PlanView(project: projectPath, calendar: projectMode == .calendar, open: { editing = $0 })
-                .listRowSeparator(.hidden)
-                .listRowInsets(rowInsets(top: 6))
+            Group {
+                if projectMode == .board {
+                    VStack(alignment: .leading, spacing: Gap.m) {
+                        BoardColumnsButton()
+                        BoardView(scope: .project(projectPath), open: { editing = $0 })
+                    }
+                } else {
+                    PlanView(project: projectPath, calendar: projectMode == .calendar, open: { editing = $0 })
+                }
+            }
+            .listRowSeparator(.hidden)
+            .listRowInsets(rowInsets(top: 6))
         } else {
             tasksContent(sections)
         }
@@ -584,6 +593,9 @@ struct TaskListView: View {
         if list == .logbook, node == nil, !store.completedNodes.isEmpty { nodes.append(FoldNode(id: "projects-done")) }
         return FoldTree(nodes: nodes) { !foldedSections.contains($0) }
     }
+
+    /// The same, for the button of each header.
+    private var shownFolds: FoldTree { foldTree(sections, clustered && aiGroups == nil ? clusters : []) }
 
     private func applyFold(_ c: FoldTree.Change) {
         if aiGroups == nil, clustered {
@@ -865,6 +877,7 @@ struct TaskListView: View {
         }
         .buttonStyle(.plain)
         .help("Grupo virtual hecho con IA · \(count) tareas. Clic: \(open ? tr("plegar") : tr("desplegar"))")
+        .foldAllHere(depth == 0, g.id, open: open, tree: { shownFolds }, apply: applyFold)
         .padding(.leading, CGFloat(depth) * 18)
         .listRowSeparator(.hidden)
         .listRowInsets(rowInsets(top: depth == 0 ? Gap.l : 4))
@@ -929,6 +942,7 @@ struct TaskListView: View {
         }
         .buttonStyle(.plain)
         .help("Carpeta \(c.id) · \(c.count) tareas. Clic: \(open ? tr("plegar") : tr("desplegar"))")
+        .foldAllHere(c.depth == 0, c.id, open: open, tree: { shownFolds }, apply: applyFold)
         .padding(.leading, CGFloat(c.depth) * 18)
         .listRowSeparator(.hidden)
         .listRowInsets(rowInsets(top: c.depth == 0 ? 6 : 0))
@@ -1033,6 +1047,7 @@ struct TaskListView: View {
                 guard sectionsFold else { return }
                 withAnimation(.snappy) { foldedSections.formSymmetricDifference([section.id]) }
             }
+            .foldAllHere(sectionsFold, section.id, open: !foldedSections.contains(section.id), tree: { shownFolds }, apply: applyFold)
             .textCase(nil)
             .padding(.top, 22)   // spacing separates, not a line
             #if os(macOS)
@@ -1264,6 +1279,8 @@ struct CalendarBox: View {
 /// with its ✕, and the sort order. There used to be about 20 pills always visible.
 struct FilterBar: View {
     var showDoneSort = false
+    /// Only the filters: the board has its own order and no table columns.
+    var onlyFilters = false
     @Environment(TaskStore.self) private var store
     @Environment(\.viewKey) private var viewKey
     @State private var open = false
@@ -1306,10 +1323,12 @@ struct FilterBar: View {
                 .buttonStyle(.plain)
                 .help("Quitar este filtro")
             }
-            sortControls
-            #if os(macOS)
-            ColumnsButton()
-            #endif
+            if !onlyFilters {
+                sortControls
+                #if os(macOS)
+                ColumnsButton()
+                #endif
+            }
         }
     }
 
@@ -1445,9 +1464,8 @@ struct TaskMenu: View {
             Label(task.isOpen ? "Completar" : "Reabrir", systemImage: "checkmark.square")
         }
         if task.isOpen {
-            Button { store.apply(task, TaskChanges(status: task.isInProgress ? " " : "/")) } label: {
-                Label(task.isInProgress ? "Quitar «en marcha»" : "Marcar en marcha", systemImage: "circle.lefthalf.filled")
-            }
+            ColumnMenu(task: task)
+            Button { store.addToDay([task]) } label: { Label("Añadir al plan del día", systemImage: "list.number") }
             Menu {
                 Button("Hoy") { store.setWhen(task, Day.today) }
                 Button("Esta tarde") { store.setEvening(task) }

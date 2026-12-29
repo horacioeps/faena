@@ -59,6 +59,19 @@ struct FoldTree {
 
     var unfoldAll: Change { Change(open: Set(nodes.flatMap(\.allIDs))) }
     var foldAll: Change { Change(close: Set(nodes.flatMap(\.allIDs))) }
+
+    /// Everything closed except this one and what contains it.
+    func only(_ id: String) -> Change {
+        func path(_ list: [FoldNode]) -> [String]? {
+            for n in list {
+                if n.id == id { return [id] }
+                if let p = path(n.children) { return [n.id] + p }
+            }
+            return nil
+        }
+        let keep = Set(path(nodes) ?? [id])
+        return Change(open: keep, close: foldAll.close.subtracting(keep))
+    }
 }
 
 extension FoldNode {

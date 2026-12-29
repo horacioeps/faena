@@ -15,6 +15,8 @@ struct RootView: View {
             if key.hasPrefix("notif:") { return .notifications(String(key.dropFirst(6))) }
             if key == "diarias" { return .daily }
             if key == "proyectos" { return .projects }
+            if key == "tablero" { return .board }
+            if key == "plan" { return .dayPlan }
             if key.hasPrefix("proyecto:") { return .project(String(key.dropFirst(9))) }
             if key == "investigacion" { return .diary }
             return .node(key)
@@ -72,7 +74,24 @@ struct RootView: View {
                 Section {
                     if !isFolded("listas") {
                         sidebarRow(.inbox)
-                        ForEach([SmartList.today, .upcoming, .anytime, .someday, .all]) { sidebarRow($0) }
+                        sidebarRow(.today)
+                        NavigationLink(value: Destination.dayPlan) {
+                            Label {
+                                Text("Plan del día").textRole(.sidebar)
+                                    .help("Las tareas de hoy en orden, con un tiempo máximo cada una, y un modo para hacerlas una a una con reloj")
+                            } icon: {
+                                Image(systemName: "list.number").foregroundStyle(.secondary).textRole(.sidebar)
+                            }
+                        }
+                        ForEach([SmartList.upcoming, .anytime, .someday, .all]) { sidebarRow($0) }
+                        NavigationLink(value: Destination.board) {
+                            Label {
+                                Text("Tablero").textRole(.sidebar)
+                                    .help("Las tareas en columnas, según su estado. Se arrastran de una a otra")
+                            } icon: {
+                                Image(systemName: "rectangle.split.3x1.fill").foregroundStyle(.secondary).textRole(.sidebar)
+                            }
+                        }
                         NavigationLink(value: Destination.projects) {
                             Label {
                                 Text("Proyectos").textRole(.sidebar)
@@ -197,6 +216,12 @@ struct RootView: View {
                     .id("bookmarks")
             } else if selection == .projects {
                 ProjectsView(selection: $selection)
+            } else if selection == .board {
+                BoardPage(selection: $selection)
+            } else if selection == .dayPlan {
+                DayPlanView(selection: $selection)
+            } else if ownPage {
+                ownPageView
             } else if selection == .whatNow {
                 WhatNowView(selection: $selection)
             } else if selection == .review {
@@ -221,6 +246,8 @@ struct RootView: View {
             case "marcadores": selection = .bookmarks
             case "diarias": selection = .daily
             case "proyectos": selection = .projects
+            case "tablero": selection = .board
+            case "plan": selection = .dayPlan
             case "investigacion": selection = .diary
             default: if let l = parts.first.flatMap(SmartList.init(rawValue:)) { selection = .list(l) }
             }
@@ -288,6 +315,9 @@ struct RootView: View {
             }
         }
     }
+
+    private var ownPage: Bool { false }
+    private var ownPageView: some View { EmptyView() }
 
     /// In an area or project with its own note, the + button creates the task in that note.
     private var quickAddTarget: StructureNode? {

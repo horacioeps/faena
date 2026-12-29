@@ -149,6 +149,7 @@ struct NotificationsView: View {
         Divider().padding(.top, 10)
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             foldable(n.id) { Text(n.dayLabel.prefix(1).uppercased() + n.dayLabel.dropFirst()).textRole(.header) }
+                .foldAllHere(list.count > 1, n.id, open: !folded.contains(n.id), tree: { foldTree }) { folded = folded.subtracting($0.open).union($0.close) }
             Text(tr("\(n.items.count) propuestas") + (count > 0 ? tr(" · \(count) marcadas") : ""))
                 .textRole(.meta).foregroundStyle(.secondary).monospacedDigit()
             Spacer()

@@ -45,6 +45,9 @@ struct TaskItem: Codable, Identifiable, Hashable {
     var uid: String?
     var depends_on: [String]?
 
+    /// Column of the board, if one was chosen (`BoardPrefs.column(of:)`).
+    var board: String?
+
     var addedDate: Date? { added.map { Date(timeIntervalSince1970: TimeInterval($0)) } ?? created.flatMap(Day.date) }
     var addedDay: String? { addedDate.map(Day.string) }
     /// The day isn't known: the task is from that date or later.
@@ -195,6 +198,7 @@ struct TaskChanges: Encodable {
         if let status {
             t.status = status
             t.done = status == "x" ? today : nil
+            t.cancelled = status == "-" ? today : nil
         }
         if let text { t.text = text }
         if let start { t.start = start.value }

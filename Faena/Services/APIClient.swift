@@ -246,6 +246,27 @@ struct APIClient {
         _ = try await send(request("tasks/project", method: "POST", body: body))
     }
 
+    /// Board columns: task id → column and the status it was chosen for.
+    func saveColumn(_ id: String, column: String, status: String) async throws {
+        let body = try JSONSerialization.data(withJSONObject: ["items": [id: ["column": column, "status": status]]])
+        _ = try await send(request("tasks/board", method: "POST", body: body))
+    }
+
+    /// Documents shared by the devices (`SharedDoc`).
+    struct Doc<T: Decodable>: Decodable { var data: T?; var rev: Int }
+    private struct DocBody<T: Encodable>: Encodable { var data: T; var rev: Int }
+    private struct DocSaved: Decodable { var rev: Int }
+
+    func doc<T: Decodable>(_ name: String, as: T.Type) async throws -> Doc<T> {
+        try JSONDecoder().decode(Doc<T>.self, from: try await send(request("docs/" + name)).0)
+    }
+
+    /// Returns the new revision; 409 if another device saved after `rev`.
+    func saveDoc<T: Encodable>(_ name: String, _ value: T, rev: Int) async throws -> Int {
+        let (data, _) = try await send(request("docs/" + name, method: "PUT", body: try JSONEncoder().encode(DocBody(data: value, rev: rev))))
+        return try JSONDecoder().decode(DocSaved.self, from: data).rev
+    }
+
     /// Classes of the note blocks: the server's bloques.json.
     func saveBlockClasses(_ items: [String: TaskClass]) async throws {
         struct Body: Encodable { var items: [String: TaskClass] }

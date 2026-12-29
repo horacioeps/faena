@@ -1229,6 +1229,7 @@ class Vault:
         self.covers = TaskStoreFile(data_dir / "caratulas.json")
         self.added = AddedDates(data_dir / "creadas.json")
         self.task_projects = TaskStoreFile(data_dir / "proyectos-tareas.json")
+        self.columns = TaskStoreFile(data_dir / "estados.json")
 
     def today(self) -> str:
         return dt.date.today().isoformat()
@@ -1967,6 +1968,54 @@ class Vault:
         self.covers.carry(old_id, t)
         self.added.carry(old_id, t)
         self.task_projects.carry(old_id, t)
+        self.columns.carry(old_id, t)
+
+    # Board: the note only knows open, in progress, done and cancelled. The finer column («waiting»…) is kept in
+    # estados.json with the status it was chosen for: if the status changes in Obsidian, the column no longer counts.
+
+    def column_of(self, t: Task) -> str | None:
+        r = self.columns.get(t)
+        return r["column"] if r and r["status"] == t.status.lower() else None
+
+    def save_columns(self, items: dict) -> dict:
+        """Task id → {column, status}."""
+        tasks = {t.id: t for t in self.scan()}
+        rows = [(tasks[k], {"column": str(v["column"])[:40], "status": str(v["status"])[:1].lower()})
+                for k, v in items.items() if k in tasks and isinstance(v, dict) and v.get("column") and v.get("status")]
+        self.columns.put(rows, "")
+        self._log({"op": "task-column", "saved": len(rows), "skipped": len(items) - len(rows)})
+        return {"saved": len(rows)}
+
+    # Small documents that every device shares and only the app understands, outside the vault.
+    DOCS = {"board": "tablero.json", "day": "plan-dia.json", "review": "repaso.json"}
+
+    def doc(self, name: str) -> dict:
+        """{data, rev}. `data` is null and `rev` 0 if it was never saved."""
+        if name not in self.DOCS:
+            raise ValueError(say("no existe ese documento", "there is no such document"))
+        p = self.data_dir / self.DOCS[name]
+        with self.lock:
+            if not p.exists():
+                return {"data": None, "rev": 0}
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+                return {"data": d["data"], "rev": int(d["rev"])}
+            except (OSError, ValueError, KeyError, TypeError):   # broken: an error, so that nothing overwrites it
+                raise ValueError(say(f"{p.name} no se puede leer", f"{p.name} can’t be read"))
+
+    def save_doc(self, name: str, data, rev) -> dict:
+        """`rev` is the one the device read: if another has saved since, it's refused and the device reads again."""
+        with self.lock:
+            now = self.doc(name)["rev"]
+            if rev != now:
+                raise ConflictError(say("otro aparato lo ha cambiado antes", "another device changed it first"))
+            if not isinstance(data, (dict, list)):
+                raise ValueError(say("faltan los datos", "the data is missing"))
+            p = self.data_dir / self.DOCS[name]
+            tmp = p.with_suffix(".tmp")
+            tmp.write_text(json.dumps({"rev": now + 1, "data": data}, ensure_ascii=False, indent=1), encoding="utf-8")
+            tmp.replace(p)
+            return {"rev": now + 1}
 
     # Projects: a note with several open tasks. The app works them out; here are only what the user decides about them
     # (pinned, hidden, name), in proyectos.json, and the project of each loose task, in proyectos-tareas.json. The vault
@@ -2550,6 +2599,7 @@ def task_json(t: Task, vault: Vault | None = None) -> dict:
         d["cls"] = vault.class_of(t)
         d["cover"] = vault.cover_of(t)
         d["proj"] = vault.project_of(t)
+        d["board"] = vault.column_of(t)
         d["added"], d["added_src"] = vault.added.of(t)
     return d
 
@@ -2636,6 +2686,14 @@ class Handler(BaseHTTPRequestHandler):
             if method == "POST" and url.path == "/tasks/project":
                 b = self._body()
                 return self._send(200, self.vault.save_task_projects(dict(b.get("items") or {}), str(b.get("by") or "")))
+            if method == "POST" and url.path == "/tasks/board":
+                return self._send(200, self.vault.save_columns(dict(self._body().get("items") or {})))
+            if url.path.startswith("/docs/") and method in ("GET", "PUT"):
+                name = url.path[len("/docs/"):]
+                if method == "GET":
+                    return self._send(200, self.vault.doc(name))
+                b = self._body()
+                return self._send(200, self.vault.save_doc(name, b.get("data"), b.get("rev")))
             if method == "PUT" and url.path == "/structure":
                 b = self._body()
                 return self._send(200, self.vault.save_structure(b.get("items") or [], b.get("mtime")))
@@ -2758,7 +2816,7 @@ class Handler(BaseHTTPRequestHandler):
             tasks = [t for t in tasks if t.status not in OPEN_STATUSES and (not done_since or (t.done or t.cancelled or "") >= done_since)]
         elif which != "all":
             tasks = []  # e.g. status=none: check the token without downloading anything
-        etag = '"' + hashlib.sha1(json.dumps([(t.id, t.raw, t.note_created, self.vault.el_of(t), self.vault.class_of(t), self.vault.cover_of(t), self.vault.project_of(t), self.vault.added.of(t)) for t in tasks]).encode()).hexdigest()[:20] + '"'
+        etag = '"' + hashlib.sha1(json.dumps([(t.id, t.raw, t.note_created, self.vault.el_of(t), self.vault.class_of(t), self.vault.cover_of(t), self.vault.project_of(t), self.vault.column_of(t), self.vault.added.of(t)) for t in tasks]).encode()).hexdigest()[:20] + '"'
         if self.headers.get("If-None-Match") == etag:
             self.send_response(304)
             self.send_header("ETag", etag)

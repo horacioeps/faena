@@ -316,6 +316,27 @@ class VaultHTTPTests(unittest.TestCase):
         self.call("POST", "/tasks/project", {"items": {t2["id"]: ""}})
         self.assertEqual(next(x for x in self.call("GET", "/tasks")[1]["tasks"] if x["id"] == t2["id"])["proj"], "")
 
+    def test_board_columns(self):
+        t = self.call("GET", "/tasks")[1]["tasks"][0]
+        self.assertIsNone(t["board"])
+        st, r = self.call("POST", "/tasks/board", {"items": {t["id"]: {"column": "waiting", "status": t["status"]}, "nada": {"column": "x", "status": " "}}})
+        self.assertEqual((st, r["saved"]), (200, 1))
+        change = lambda t, c: self.call("PATCH", "/tasks/" + t["id"], {"path": t["path"], "line": t["line"], "raw": t["raw"], "changes": c})[1]
+        t = change(t, {"text": "otro texto de tarea"})
+        self.assertEqual(t["board"], "waiting")
+        # Started in Obsidian: «waiting» was for the open task, so it no longer counts.
+        t = change(t, {"status": "/"})
+        self.assertIsNone(t["board"])
+        self.assertEqual(change(t, {"status": " "})["board"], "waiting")
+
+    def test_docs(self):
+        self.assertEqual(self.call("GET", "/docs/day")[1], {"data": None, "rev": 0})
+        self.assertEqual(self.call("PUT", "/docs/day", {"data": {"a": 1}, "rev": 0}), (200, {"rev": 1}))
+        self.assertEqual(self.call("PUT", "/docs/day", {"data": {"a": 2}, "rev": 0})[0], 409)   # another device was first
+        self.assertEqual(self.call("GET", "/docs/day")[1], {"data": {"a": 1}, "rev": 1})
+        self.assertEqual(self.call("PUT", "/docs/day", {"data": None, "rev": 1})[0], 400)
+        self.assertEqual(self.call("GET", "/docs/../el")[0], 400)
+
     def test_project_prefs(self):
         note = self.call("GET", "/tasks")[1]["tasks"][0]["path"]
         s = self.call("GET", "/structure")[1]

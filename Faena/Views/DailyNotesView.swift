@@ -359,6 +359,7 @@ struct DailyNotesView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .foldAllHere(depth == 0, g.id, open: isOpen, tree: { foldTree }, apply: applyFold)
         .padding(.leading, Self.indent(depth))
     }
 
@@ -528,6 +529,7 @@ struct DailyNotesView: View {
                     .foregroundStyle(.secondary)
                     .help("Abrir la nota en Obsidian")
             }
+            .foldAllHere(!isDiary, note.path, open: isOpen, tree: { foldTree }, apply: applyFold)
             Rectangle().fill(Color.secondary.opacity(0.25)).frame(height: 1)
         }
     }
@@ -628,7 +630,7 @@ struct BlockRow: View {
                 #endif
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, TaskRow.rowPadding)
         #if os(macOS)
         .onHover { hovering = $0 }
         #endif

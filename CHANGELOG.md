@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.35.0 · 29 December 2026
+
+- **Board:** tasks in columns by status, for Today, all tasks or one project. To do, Next, In progress, Waiting, To review and Done; hide, reorder or add columns. Drag a task to move it. The note keeps the plain Obsidian status; the extra columns live on the server. Update the server too.
+- **Day plan:** today’s tasks in order, each with a time limit, and a mode to do them one by one with a countdown. The AI can suggest the ones that fit in the hours you have.
+- **Collapse or expand all sections** from the header of any section.
+- **More space between tasks** on iPhone and iPad.
+
 ## 0.34.0 · 29 December 2026
 
 - **Tree and calendar in each project:** what can be done now and what waits for another task. Two new views next to the list, on the Mac, iPhone and iPad.

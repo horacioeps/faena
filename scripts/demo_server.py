@@ -39,6 +39,12 @@ TASKS = [
     ("Write the summary of the partners meeting #work", "Work/Clients", None, 2, None, "Clients", "sesion", "pronto", "Escribir", 15, "Keep: it is from this week"),
     ("Sort the summer photos #personal", "Personal/Ideas", None, None, None, "Leisure", "dias", "sin_prisa", "Organizar", 55, "Doubtful: the same for months"),
 ]
+# In progress, and the columns of the board that the note does not know about.
+DOING = ("Review the draft of the paper on old maps #work", "Test the date filter in the recipes app #coding")
+COLUMNS = {"Send the monthly invoice to North Workshop #work": ("next", " "), "Ask for a quote to paint the kitchen #personal": ("waiting", " "),
+           "Test the date filter in the recipes app #coding": ("review", "/")}
+PLAN = [("Send the monthly invoice to North Workshop #work", 15), ("Review the draft of the paper on old maps #work", 60),
+        ("Prepare the talk for the book club #personal", 45), ("Buy tickets for the theatre #personal", 10)]
 # A project whose tasks wait for others: 🆔 names a task and ⛔ says which ones go before. {n}: n days from today.
 GARDEN = """# Vegetable garden
 
@@ -87,16 +93,16 @@ NAMES = {"FAENA_DIARY_FILE": "Inbox/Ideas.md", "FAENA_INBOX_FILE": "Inbox/Inbox.
          "FAENA_BOOKMARKS_DIR": "Faena/Bookmarks"}
 
 
-def call(path, body=None):
+def call(path, body=None, method=None):
     r = urllib.request.Request(f"http://127.0.0.1:{PORT}{path}", json.dumps(body).encode() if body is not None else None,
-                               {"Authorization": "Bearer demo", "Content-Type": "application/json"})
+                               {"Authorization": "Bearer demo", "Content-Type": "application/json"}, method=method)
     return json.load(urllib.request.urlopen(r, timeout=10))
 
 
 def write_vault(root):
     notes = {}
     for text, note, prio, start, due, *_ in TASKS:
-        line = f"- [ ] {text}" + (f" {prio}" if prio else "") + f" ➕ {day(min(start or 0, 0) - 1)}"
+        line = f"- [{'/' if text in DOING else ' '}] {text}" + (f" {prio}" if prio else "") + f" ➕ {day(min(start or 0, 0) - 1)}"
         line += (f" 🛫 {day(start)}" if start is not None else "") + (f" 📅 {day(due)}" if due is not None else "")
         notes.setdefault(note, []).append(line)
     files = {f"{n}.md": f"# {n.split('/')[-1]}\n\n" + "\n".join(ls) + "\n" for n, ls in notes.items()}
@@ -129,6 +135,10 @@ def fill():
     call("/daily/digest", {"items": {first["id"]: {"title": "Three cheap ways to print a map at home",
          "text": "- Use a library plotter by the hour.\n- Print four sheets and glue them on the back.\n"
                  "- Take the PDF at real size to a copy shop."}}})
+
+    call("/tasks/board", {"items": {ids[t]: {"column": c, "status": s} for t, (c, s) in COLUMNS.items()}})
+    plan = [{"ref": {"id": ids[t], "match": "", "title": re.sub(r" #\w+", "", t)}, "minutes": m} for t, m in PLAN]
+    call("/docs/day", {"data": {"date": day(0), "items": plan, "running": {"id": plan[0]["ref"]["id"], "ends": time.time() + 760}}, "rev": 0}, "PUT")
 
 
 def main():

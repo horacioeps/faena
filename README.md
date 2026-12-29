@@ -23,6 +23,8 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 - **Lists:** Inbox, Today (with overdue on top and This evening), Upcoming by day, Anytime, Someday, by note, and a log of what you finished.
 - **Projects with no setup:** every note with 3 open tasks or more is a project. Pin, rename or hide them.
 - **A tree and a calendar in each project:** what can be done now and what waits for another task. It is written in the note with the signs of Obsidian's Tasks plugin (🆔 and ⛔), and [Hypercoder](https://github.com/horacioeps/hypercoder) shows the same plan.
+- **A board:** To do, Next, In progress, Waiting, To review and Done, for today, for everything or for one project. Hide, reorder or add columns.
+- **A plan for the day:** tasks in order, each with a time limit, and a mode to do them one by one with a countdown.
 - **All tasks, newest first**, with the date each one was created.
 - **Quick to move through:** keyboard shortcuts on the Mac, swipes on iPhone and iPad, several tasks at once, and a snooze sheet with a calendar.
 - **List or columns** on the Mac, with the columns you choose. Groups fold and unfold one level at a time.
@@ -41,6 +43,10 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 
 ![The same project as a calendar, one task after another](docs/calendar.png)
 
+![The board: today's tasks in columns, by status](docs/board.png)
+
+![The plan for the day: the task you are doing now, with its countdown, and the ones that follow](docs/plan.png)
+
 ![Daily notes: every loose paragraph is a row waiting for a decision](docs/daily.png)
 
 ![Two tasks proposed from a meeting; the first one is open and shows what was said](docs/notices.png)
@@ -55,6 +61,7 @@ Off until you turn it on in Settings. On the Mac it uses [Claude Code](https://c
 
 - **Groups for Today** by topic, effort, urgency or kind of action, with related and repeated tasks.
 - **The order of a project:** which tasks wait for others and how long each takes. You take off what you don't agree with.
+- **The plan for the day:** which tasks of Today fit in the hours you have, and in what order.
 - **Elimination score:** how likely it is that a task no longer matters, and why.
 - **Suggestions** for each block of your daily notes, and “What do I do now?” for the time and energy you have.
 

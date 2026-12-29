@@ -2,11 +2,12 @@ import SwiftUI
 
 /// How a project's page is seen.
 enum ProjectMode: String, CaseIterable {
-    case list, tree, calendar
+    case list, board, tree, calendar
 
     var label: String {
         switch self {
         case .list: tr("Lista")
+        case .board: tr("Tablero")
         case .tree: tr("Árbol")
         case .calendar: tr("Calendario")
         }
@@ -15,6 +16,7 @@ enum ProjectMode: String, CaseIterable {
     var icon: String {
         switch self {
         case .list: "list.bullet"
+        case .board: "rectangle.split.3x1"
         case .tree: "list.bullet.indent"
         case .calendar: "chart.bar.xaxis"
         }

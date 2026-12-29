@@ -11,6 +11,8 @@ enum Destination: Hashable {
     case bookmarks     // unprocessed X and LinkedIn bookmarks
     case whatNow       // What do I do now?
     case review        // projects to review, stalled ones and Someday
+    case board         // tasks by state, in columns
+    case dayPlan       // the plan of the day, with times
     case notifications(String)   // notices for a topic from your scripts
 }
 

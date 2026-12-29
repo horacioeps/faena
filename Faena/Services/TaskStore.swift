@@ -205,6 +205,8 @@ final class TaskStore {
 
     init() {
         loadCache()
+        board.onError = { [weak self] in self?.message = tr("No se pudo guardar el tablero: \($0.localizedDescription)") }
+        day.onError = { [weak self] in self?.message = tr("No se pudo guardar el plan del día: \($0.localizedDescription)") }
         // Know whether the device has network, so as not to say «servidor caído» when what's missing is internet.
         pathMonitor.pathUpdateHandler = { [weak self] path in
             let up = path.status == .satisfied
@@ -256,6 +258,18 @@ final class TaskStore {
     private func noteFailure(_ error: Error) {
         let new = Self.linkState(for: error, internet: hasInternet)
         if new != link { link = new }
+    }
+
+    // MARK: - Shared documents (outside the vault)
+
+    let board = SharedDoc("board", BoardPrefs())
+    let day = SharedDoc("day", DayPlan())
+    /// The AI is preparing the plan of the day.
+    var planningDay = false
+
+    private func loadDocs() async {
+        await board.load()
+        await day.load()
     }
 
     // MARK: - Queries
@@ -378,6 +392,7 @@ final class TaskStore {
             lastSync = Date()
             Task { await loadNotifications() }
             Task { await loadSummaries() }
+            Task { await loadDocs() }
             Task { await scoreNewTasks() }
             Task { await classifyToday(); await assignProjects(); await processBlocks(); await subdivide() }
             if !diaryLoaded { Task { await loadDiary(silent: true) } }   // for the sidebar count
@@ -513,6 +528,21 @@ final class TaskStore {
 
     /// Completed projects and areas (for Completadas).
     var completedNodes: [StructureNode] { structure.flattened.filter { $0.completed != nil } }
+
+    /// The column goes first: that way the answer to the change of state already carries it.
+    func saveColumn(_ t: TaskItem, _ c: BoardColumn) {
+        var now = task(id: t.id) ?? t
+        let changes = now.status.lowercased() == c.status ? nil : TaskChanges(status: c.status)
+        now.board = c.id
+        replace(changes?.applied(to: now, today: today) ?? now)
+        etag = nil
+        Task {
+            do { try await APIClient.fromSettings()?.saveColumn(now.id, column: c.id, status: c.status) } catch {
+                message = tr("No se pudo guardar la columna: \(error.localizedDescription)")
+            }
+            if let changes { apply(now, changes) } else { saveCache() }
+        }
+    }
 
     func setPriority(_ t: TaskItem, _ p: Priority?) {
         apply(t, TaskChanges(priority: p.map { .set($0) } ?? .clear))

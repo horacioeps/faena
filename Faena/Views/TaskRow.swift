@@ -24,6 +24,13 @@ struct TaskRow: View {
     @AppStorage("tareas.caratulas") private var showCovers = true
     @State private var hovering = false
 
+    /// With the finger, rows need more room than with the mouse.
+    #if os(iOS)
+    static let rowPadding: CGFloat = 12
+    #else
+    static let rowPadding: CGFloat = 6
+    #endif
+
     /// The small cover art, on the right of the row.
     @ViewBuilder private var thumbnail: some View {
         if showCovers, let f = task.cover {
@@ -85,7 +92,7 @@ struct TaskRow: View {
             #endif
             thumbnail
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, Self.rowPadding)
         .padding(.leading, CGFloat(min(task.indent, 12)) * 3)
         #if os(macOS)
         .onHover { hovering = $0 }

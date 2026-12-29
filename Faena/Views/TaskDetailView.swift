@@ -220,6 +220,13 @@ struct FlowLayout: Layout {
     }
 }
 
+/// Icon and text side by side. Inside a `FlowLayout`, iOS reduces a plain `Label` to its icon and gives it a wrong height.
+struct SideBySideLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) { configuration.icon; configuration.title }.fixedSize()
+    }
+}
+
 /// Date row with a toggle: off = no date in the line.
 private struct DateRow: View {
     let title: String
