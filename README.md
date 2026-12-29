@@ -37,6 +37,10 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 
 ![Today, grouped by topic](docs/task.png)
 
+![A project as a tree: what can be done now, and what waits for another task](docs/tree.png)
+
+![The same project as a calendar, one task after another](docs/calendar.png)
+
 ![Daily notes: every loose paragraph is a row waiting for a decision](docs/daily.png)
 
 ![Two tasks proposed from a meeting; the first one is open and shows what was said](docs/notices.png)

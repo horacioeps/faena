@@ -7,6 +7,7 @@ The vault is a temporary folder: it is deleted when you stop the server (Ctrl+C)
 import datetime as dt
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -38,6 +39,19 @@ TASKS = [
     ("Write the summary of the partners meeting #work", "Work/Clients", None, 2, None, "Clients", "sesion", "pronto", "Escribir", 15, "Keep: it is from this week"),
     ("Sort the summer photos #personal", "Personal/Ideas", None, None, None, "Leisure", "dias", "sin_prisa", "Organizar", 55, "Doubtful: the same for months"),
 ]
+# A project whose tasks wait for others: 🆔 names a task and ⛔ says which ones go before. {n}: n days from today.
+GARDEN = """# Vegetable garden
+
+- [ ] Choose which vegetables to grow this year 🆔 choose 📅 {2}
+- [ ] Buy the seeds and the young plants 🆔 seeds ⛔ choose 📅 {8}
+- [ ] Ask Emma for permission to use the back yard 🆔 emma 📅 {3}
+- [ ] Clear the weeds 🆔 weeds ⛔ emma 📅 {5}
+- [ ] Prepare the soil of the new bed 🆔 soil ⛔ weeds 📅 {9}
+- [ ] Install the drip watering 🆔 water ⛔ soil
+- [ ] Plant the tomatoes ⛔ soil,seeds,water 📅 {13}
+- [ ] Repair the watering can
+- [ ] Write a page about the garden for the neighbours
+"""
 DAILY = """An app that tells you which fruit is in season in each region
 
 For the talk: start with the map that had a mistake on purpose
@@ -86,6 +100,7 @@ def write_vault(root):
         line += (f" 🛫 {day(start)}" if start is not None else "") + (f" 📅 {day(due)}" if due is not None else "")
         notes.setdefault(note, []).append(line)
     files = {f"{n}.md": f"# {n.split('/')[-1]}\n\n" + "\n".join(ls) + "\n" for n, ls in notes.items()}
+    files["Personal/Vegetable garden.md"] = re.sub(r"{(\d+)}", lambda m: day(int(m.group(1))), GARDEN)
     files[f"Daily_Notes/{day(0)}.md"] = DAILY
     files[NAMES["FAENA_DIARY_FILE"]] = DIARY
     files[NAMES["FAENA_STRUCTURE_FILE"]] = STRUCTURE
