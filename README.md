@@ -49,11 +49,17 @@ Faena (Mac, iPhone, iPad) ⇄ HTTPS + token ⇄ faena_server.py ⇄ your vault's
 
 ![The plan for the day: the task you are doing now, with its countdown, and the ones that follow](docs/plan.png)
 
+![The summary of the day: what was done, what is left, ready to move to tomorrow, and what tomorrow has](docs/summary.png)
+
 ![Daily notes: every loose paragraph is a row waiting for a decision](docs/daily.png)
 
 ![Two tasks proposed from a meeting; the first one is open and shows what was said](docs/notices.png)
 
 ![Bookmarks: the summary on top, the original text one click away](docs/bookmarks.png)
+
+![The manual inside the app, open at Day plan](docs/help.png)
+
+![Every keyboard shortcut in one list](docs/shortcuts.png)
 
 <img src="docs/iphone.png" width="320" alt="Today on the iPhone">
 

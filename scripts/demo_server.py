@@ -39,6 +39,11 @@ TASKS = [
     ("Write the summary of the partners meeting #work", "Work/Clients", None, 2, None, "Clients", "sesion", "pronto", "Escribir", 15, "Keep: it is from this week"),
     ("Sort the summer photos #personal", "Personal/Ideas", None, None, None, "Leisure", "dias", "sin_prisa", "Organizar", 55, "Doubtful: the same for months"),
 ]
+# Finished today, for the summary of the day.
+DONE = [("Call the framer about the big map #work", "Work/Old maps paper"), ("Answer the two emails from North Workshop #work", "Work/Clients"),
+        ("Fix the search box in the recipes app #coding", "Code/Recipes app"), ("Return the books to the library #personal", "Personal/Book club")]
+SUMMARY = ("You answered North Workshop and settled the frame for the big map. The search box of the recipes app works again. "
+           "The draft of the paper is still half reviewed.")
 # In progress, and the columns of the board that the note does not know about.
 DOING = ("Review the draft of the paper on old maps #work", "Test the date filter in the recipes app #coding")
 COLUMNS = {"Send the monthly invoice to North Workshop #work": ("next", " "), "Ask for a quote to paint the kitchen #personal": ("waiting", " "),
@@ -105,6 +110,8 @@ def write_vault(root):
         line = f"- [{'/' if text in DOING else ' '}] {text}" + (f" {prio}" if prio else "") + f" ➕ {day(min(start or 0, 0) - 1)}"
         line += (f" 🛫 {day(start)}" if start is not None else "") + (f" 📅 {day(due)}" if due is not None else "")
         notes.setdefault(note, []).append(line)
+    for text, note in DONE:
+        notes.setdefault(note, []).append(f"- [x] {text} ➕ {day(-2)} ✅ {day(0)}")
     files = {f"{n}.md": f"# {n.split('/')[-1]}\n\n" + "\n".join(ls) + "\n" for n, ls in notes.items()}
     files["Personal/Vegetable garden.md"] = re.sub(r"{(\d+)}", lambda m: day(int(m.group(1))), GARDEN)
     files[f"Daily_Notes/{day(0)}.md"] = DAILY
@@ -139,6 +146,7 @@ def fill():
     call("/tasks/board", {"items": {ids[t]: {"column": c, "status": s} for t, (c, s) in COLUMNS.items()}})
     plan = [{"ref": {"id": ids[t], "match": "", "title": re.sub(r" #\w+", "", t)}, "minutes": m} for t, m in PLAN]
     call("/docs/day", {"data": {"date": day(0), "items": plan, "running": {"id": plan[0]["ref"]["id"], "ends": time.time() + 760}}, "rev": 0}, "PUT")
+    call("/docs/summary", {"data": {"days": {day(0): {"text": SUMMARY, "work": [], "workAt": 0}}}, "rev": 0}, "PUT")
 
 
 def main():
