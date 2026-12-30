@@ -25,5 +25,7 @@ if [[ " $* " == *" --zip "* ]]; then
   shasum -a 256 "$Z"
 fi
 if [[ " $* " == *" --install "* ]]; then
-  rsync -a --delete "$APP/" /Applications/Faena.app/; echo "Installed in /Applications"
+  # Swapped in one go: a running Faena notices it and offers to restart.
+  rm -rf /Applications/.Faena-new.app; ditto "$APP" /Applications/.Faena-new.app
+  rm -rf /Applications/Faena.app; mv /Applications/.Faena-new.app /Applications/Faena.app; echo "Installed in /Applications"
 fi

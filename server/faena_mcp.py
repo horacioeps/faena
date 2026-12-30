@@ -11,6 +11,7 @@ Deleting is left out on purpose: it is done in the app. The token is never print
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -65,10 +66,30 @@ def plain(s: str) -> str:
     return "".join(c for c in s if not unicodedata.combining(c))
 
 
+SESSION_LINK = re.compile(r"\[▶ [^\]]*\]\((?:hypercoder://session/|(?:cursor|vscode)://anthropic\.claude-code/open\?session=)([0-9a-f-]+)\)")
+CODE = re.compile(r"(TF|SH)-([a-z0-9_-]+)", re.IGNORECASE)
+
+
+def session_code(session: str) -> str:
+    """Short code of a session, the same one that Hypercoder and Faena show."""
+    n, out = int.from_bytes(hashlib.sha256(session.lower().encode()).digest()[:8], "big"), ""
+    for _ in range(12):
+        n, r = divmod(n, 31)
+        out += "23456789abcdefghjkmnpqrstuvwxyz"[r]
+    return out
+
+
+def has_code(t: dict, kind: str, code: str) -> bool:
+    """TF-… names a task; SH-…, a session: then, the tasks linked to it."""
+    if kind.upper() == "TF":
+        return (t.get("uid") or "").lower() == code.lower()
+    return len(code) >= 6 and any(session_code(s).startswith(code.lower()) for s in SESSION_LINK.findall(t["raw"]))
+
+
 def brief(t: dict) -> dict:
     d = {"id": t["id"], "text": t["text"], "note": t["path"],
          "status": {" ": "open", "/": "in progress", "x": "done", "X": "done", "-": "cancelled"}.get(t["status"], t["status"])}
-    for k, v in (("column", t.get("board")), ("priority", t.get("priority")), ("start", t.get("start")), ("scheduled", t.get("scheduled")),
+    for k, v in (("code", t.get("uid") and "TF-" + t["uid"]), ("sessions", ["SH-" + session_code(s)[:6] for s in SESSION_LINK.findall(t["raw"])]), ("column", t.get("board")), ("priority", t.get("priority")), ("start", t.get("start")), ("scheduled", t.get("scheduled")),
                  ("due", t.get("due")), ("done", t.get("done")), ("project", t.get("proj")), ("repeats", t.get("recurrence")),
                  ("subtasks", len(t.get("children") or []))):
         if v:
@@ -82,6 +103,12 @@ def tasks(query: str = "status=open") -> tuple[str, list[dict]]:
 
 
 def find(ident: str) -> dict:
+    m = CODE.fullmatch(ident.strip())
+    if m:
+        found = [t for t in tasks()[1] if has_code(t, *m.groups())] or [t for t in tasks("status=done")[1] if has_code(t, *m.groups())]
+        if len(found) != 1:
+            raise Failure(f"There are {len(found)} tasks with {ident}: " + "; ".join(t["id"] + " " + t["text"][:80] for t in found) if found else f"No task has the code {ident}.")
+        return found[0]
     t = next((t for t in tasks()[1] if t["id"] == ident), None)
     if not t:
         raise Failure(f"There is no open task with id {ident}. Look for it again: the id changes when the text does.")
@@ -141,6 +168,9 @@ def list_tasks(a: dict):
 
 
 def search_tasks(a: dict):
+    codes = CODE.findall(a["text"])
+    if codes:
+        return {"tasks": [brief(t) for t in tasks("status=all")[1] if any(has_code(t, k, c) for k, c in codes)]}
     words = [w for w in re.split(r"\W+", plain(a["text"])) if len(w) > 1]
     if not words:
         raise Failure("Write at least one word")
@@ -221,6 +251,8 @@ def update_task(a: dict):
     tags = {k: [x.lstrip("#") for x in a[f"{k}_tags"]] for k in ("add", "remove") if a.get(f"{k}_tags")}
     if tags:
         c["tags"] = tags
+    if a.get("give_code"):
+        c["uid"] = True
     if not c:
         raise Failure("Nothing to change")
     return brief(change(t, c))
@@ -279,14 +311,14 @@ def tool(fn, about: str, props: dict | None = None, need: tuple = (), writes: bo
 
 
 TEXT, NUMBER = {"type": "string"}, {"type": "integer"}
-ID = {"type": "string", "description": "id of the task, as given by the other tools"}
+ID = {"type": "string", "description": "id of the task, as given by the other tools, or its short code (TF-ab12cd). SH-k7m2pq stands for the task linked to that session"}
 DATE = {"type": "string", "description": "YYYY-MM-DD, or \"none\" to clear it"}
 PRIORITY = {"type": "string", "enum": ["highest", "high", "medium", "low", "lowest", "none"]}
 TOOLS = {t["spec"]["name"]: t for t in (
     tool(list_tasks, "Open tasks of a list, the most important first.",
          {"list": {"type": "string", "enum": ["today", "overdue", "upcoming", "in_progress", "undated", "all"], "description": "today by default"},
           "note": {"type": "string", "description": "only those of notes or projects whose path contains this"}, "tag": TEXT, "limit": NUMBER}),
-    tool(search_tasks, "Looks for tasks by words, in their text, note and the lines below.",
+    tool(search_tasks, "Looks for tasks by words, in their text, note and the lines below; or by a short code: TF-ab12cd (a task) or SH-k7m2pq (the tasks linked to a session).",
          {"text": TEXT, "done": {"type": "boolean", "description": "among those finished in the last 90 days"}, "limit": NUMBER}, ("text",)),
     tool(get_task, "One task with the lines around it in its note.", {"id": ID}, ("id",)),
     tool(read_note, "The whole text of a note of the vault.", {"path": {"type": "string", "description": "such as Work/Clients.md"}}, ("path",)),
@@ -299,7 +331,8 @@ TOOLS = {t["spec"]["name"]: t for t in (
           "start": DATE, "due": DATE, "scheduled": DATE, "priority": {"type": "string", "enum": PRIORITY["enum"][:-1]}}, ("text",), True),
     tool(update_task, "Changes the text, dates, priority, tags or the lines below a task. Only what is given changes.",
          {"id": ID, "text": TEXT, "notes": {"type": "string", "description": "replaces the lines below the task"}, "start": DATE, "due": DATE,
-          "scheduled": DATE, "priority": PRIORITY, "add_tags": {"type": "array", "items": TEXT}, "remove_tags": {"type": "array", "items": TEXT}}, ("id",), True),
+          "scheduled": DATE, "priority": PRIORITY, "add_tags": {"type": "array", "items": TEXT}, "remove_tags": {"type": "array", "items": TEXT},
+          "give_code": {"type": "boolean", "description": "gives it a short code (TF-…) if it has none"}}, ("id",), True),
     tool(set_status, "Moves a task to a column of the board: pending, next, doing, waiting, review, done, dropped (cancelled) or one of the user's own.",
          {"id": ID, "status": TEXT}, ("id", "status"), True),
     tool(add_to_day_plan, "Puts a task at the end of the plan for today.", {"id": ID, "minutes": NUMBER}, ("id",), True),

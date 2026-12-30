@@ -11,7 +11,8 @@ struct DayPlanView: View {
     @State private var closing = false
 
     var body: some View {
-        let items = store.dayItems
+        let whole = store.dayItems
+        let items = whole.filter { !(store.task($0.ref).map(WorkView.hides) ?? false) }
         let left = items.filter { !store.isDone($0) }
         List {
             header(left).listRowSeparator(.hidden)
@@ -27,7 +28,9 @@ struct DayPlanView: View {
             ForEach(Array(items.enumerated()), id: \.element.id) { n, i in
                 row(n + 1, i).listRowSeparator(.hidden)
             }
+            // With some hidden, the positions on screen aren't those of the plan.
             .onMove { from, to in store.editDay { $0.items.move(fromOffsets: from, toOffset: to) } }
+            .moveDisabled(items.count != whole.count)
             if items.isEmpty {
                 ContentUnavailableView("Sin plan para hoy", systemImage: "list.number",
                                        description: Text("Añade tareas de Hoy, o deja que la IA proponga las que caben. También puedes añadirlas desde el menú de cualquier tarea."))
@@ -213,7 +216,7 @@ private struct DayPicker: View {
     var body: some View {
         let q = search.trimmingCharacters(in: .whitespaces)
         let inPlan = Set(store.dayItems.map(\.id))
-        let list = (q.isEmpty ? store.items(in: .today, filtered: false) : store.tasks.filter { $0.isOpen && $0.text.localizedStandardContains(q) })
+        let list = (q.isEmpty ? store.items(in: .today, filtered: false) : store.visible.filter { $0.isOpen && $0.text.localizedStandardContains(q) })
             .filter { $0.isOpen && !inPlan.contains($0.id) }.prefix(300)
         NavigationStack {
             List(list) { t in

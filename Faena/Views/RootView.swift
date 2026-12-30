@@ -10,20 +10,19 @@ struct RootView: View {
         #if DEBUG
         if let key = ProcessInfo.processInfo.environment["FAENA_OPEN"] {
             if key == "barra" { return nil }  // iPhone: the sidebar, with no list open
-            if let list = SmartList(rawValue: key) { return .list(list) }
-            if key == "marcadores" { return .bookmarks }
-            if key.hasPrefix("notif:") { return .notifications(String(key.dropFirst(6))) }
-            if key == "diarias" { return .daily }
-            if key == "proyectos" { return .projects }
-            if key == "tablero" { return .board }
-            if key == "plan" { return .dayPlan }
-            if key.hasPrefix("proyecto:") { return .project(String(key.dropFirst(9))) }
-            if key == "investigacion" { return .diary }
+            if let d = Destination(key: key) { return d }
             return .node(key)
         }
         #endif
-        return .list(.today)
+        return returning ?? .list(.today)
     }
+    /// After «Restart», the page that was open. Used once.
+    private static let returnKey = "reiniciar.vuelta"
+    private static let returning: Destination? = {
+        defer { UserDefaults.standard.removeObject(forKey: returnKey) }
+        return UserDefaults.standard.string(forKey: returnKey).flatMap(Destination.init(key:))
+    }()
+    @State private var codeAsked: String?
     @State private var showingSettings = false
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
@@ -251,6 +250,7 @@ struct RootView: View {
                 ContentUnavailableView("Elige una lista", systemImage: "sidebar.left")
             }
             }
+            .updateBar()
         }
         // iOS: the + is in the bottom bar of each list (TaskListView). faena://notificaciones/<topic>, faena://hoy…
         .onOpenURL { url in
@@ -258,6 +258,7 @@ struct RootView: View {
             let parts = ([url.host] + url.pathComponents.filter { $0 != "/" }).compactMap { $0?.removingPercentEncoding ?? $0 }
             switch parts.first?.lowercased() {
             case "notificaciones": selection = .notifications(parts.count > 1 ? parts[1] : store.notificationTopics.first ?? "")
+            case "tf": codeAsked = parts.count > 1 ? parts[1] : nil
             case "marcadores": selection = .bookmarks
             case "diarias": selection = .daily
             case "proyectos": selection = .projects
@@ -267,6 +268,7 @@ struct RootView: View {
             default: if let l = parts.first.flatMap(SmartList.init(rawValue:)) { selection = .list(l) }
             }
         }
+        .opensCodes($codeAsked)
         .sheet(isPresented: $showingSettings) {
             NavigationStack { SettingsView() }
                 .environment(\.fontScale, FontScale.clamp(fontScale))
@@ -313,6 +315,11 @@ struct RootView: View {
             Text(store.message ?? "")
         }
         .environment(\.fontScale, FontScale.clamp(fontScale))
+        #if os(macOS)
+        .onReceive(NotificationCenter.default.publisher(for: AppUpdate.willRestart)) { _ in
+            UserDefaults.standard.set(selection?.key, forKey: Self.returnKey)
+        }
+        #endif
         .task {
             if store.isConfigured { await store.refresh() } else { showingSettings = true }
         }
@@ -403,7 +410,7 @@ struct RootView: View {
 
     @ViewBuilder private var settingsRow: some View {
         #if os(macOS)
-        HStack {
+        HStack(spacing: 14) {
             Spacer()
             SettingsLink { Image(systemName: "slider.horizontal.3").textRole(.sidebar) }
                 .buttonStyle(.plain)

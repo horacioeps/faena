@@ -16,6 +16,7 @@ struct FaenaApp: App {
                 .onAppear {
                     quickEntry.store = store
                     Explainer.shared.start()
+                    AppUpdate.shared.start()
                     Task { try? await Task.sleep(for: .milliseconds(300)); WindowFit.clamp() }
                 }
         }
@@ -24,6 +25,9 @@ struct FaenaApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("Recargar") { Task { await store.refresh() } }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
+            }
+            CommandGroup(after: .appSettings) {
+                Button("Reiniciar Faena") { AppUpdate.shared.restart { await store.settle() } }
             }
             CommandGroup(after: .toolbar) {
                 Button("Letra más grande") { fontScale = FontScale.bigger(fontScale) }

@@ -28,6 +28,37 @@ extension Destination {
     }
 }
 
+extension Destination {
+    /// Short name of the page, to come back to it after a restart. `init(key:)` reads it.
+    var key: String {
+        switch self {
+        case .list(let l): l.rawValue
+        case .node(let k): "nodo:" + k
+        case .projects: "proyectos"
+        case .project(let path): "proyecto:" + path
+        case .daily: "diarias"
+        case .diary: "investigacion"
+        case .bookmarks: "marcadores"
+        case .whatNow: "ahora"
+        case .review: "revision"
+        case .board: "tablero"
+        case .dayPlan: "plan"
+        case .notifications(let topic): "notif:" + topic
+        }
+    }
+
+    init?(key: String) {
+        func rest(_ prefix: String) -> String? { key.hasPrefix(prefix) ? String(key.dropFirst(prefix.count)) : nil }
+        if let l = SmartList(rawValue: key) { self = .list(l); return }
+        if let k = rest("nodo:") { self = .node(k); return }
+        if let path = rest("proyecto:") { self = .project(path); return }
+        if let topic = rest("notif:") { self = .notifications(topic); return }
+        let pages: [Destination] = [.projects, .daily, .diary, .bookmarks, .whatNow, .review, .board, .dayPlan]
+        if let d = pages.first(where: { $0.key == key }) { self = d; return }
+        return nil
+    }
+}
+
 extension EnvironmentValues {
     /// The list being shown (`Destination.viewKey`) and its columns, already fitted to the window.
     @Entry var viewKey = "general"

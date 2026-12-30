@@ -79,6 +79,8 @@ REMINDER_RE = re.compile("⏰" + VS + r"\s*(\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?)"
 UID = r"[A-Za-z0-9_-]+"
 UID_RE = re.compile("🆔" + VS + r"\s*(" + UID + ")")
 DEPENDS_RE = re.compile("⛔" + VS + r"\s*(" + UID + r"(?:\s*,\s*" + UID + ")*)")
+# Link to the session of an agent: «[▶ SH-k7m2pq: Garden](hypercoder://session/<id>)», or the older «[▶ Claude: …](cursor://…)».
+SESSION_LINK_RE = re.compile(r"\[▶ [^\]]*\]\((?:hypercoder://session/|(?:cursor|vscode)://anthropic\.claude-code/open\?session=)([0-9a-f-]+)\)")
 RULE_RE = re.compile(r"every( \d+)? (day|week|month|year)s?( when done)?", re.IGNORECASE)
 
 OPEN_STATUSES = {" ", "/"}
@@ -362,6 +364,13 @@ def set_recurrence(line: str, rule: str | None) -> str:
 def set_uid(line: str, uid: str | None) -> str:
     line = re.sub(r"\s*" + UID_RE.pattern, "", line)
     return line if uid is None else _append_meta(line, f"🆔 {uid}")
+
+
+def fresh_uid(used: set[str]) -> str:
+    while (u := "".join(secrets.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(6))) in used:
+        pass
+    used.add(u)
+    return u
 
 
 def set_depends(line: str, uids: list[str]) -> str:
@@ -1371,8 +1380,13 @@ class Vault:
                 nxt = next_occurrence(current, self.today())
                 if nxt is None:
                     raise UnprocessableError(say("tarea recurrente con una regla que Faena no sabe repetir: complétala en Obsidian", "this task repeats with a rule that Faena can’t follow: complete it in Obsidian"))
-            line_changes = {k: v for k, v in changes.items() if k != "notes"}
+            line_changes = {k: v for k, v in changes.items() if k not in ("notes", "uid")}
             new = current if already and set(line_changes) <= {"status"} else apply_changes(current, line_changes, self.today())
+            # Its short code (🆔) is given when someone asks for it, or when the task is linked to a session.
+            linked = set(SESSION_LINK_RE.findall(new)) - set(SESSION_LINK_RE.findall(current))
+            if (changes.get("uid") is True or linked) and not uid_of(new):
+                tasks = self.scan()
+                new = set_uid(new, fresh_uid({u for t in tasks for u in [t.uid, *t.depends_on] if u}))
             old_lines = list(lines)
             lines[idx] = new
             if "notes" in changes:
@@ -1420,11 +1434,8 @@ class Vault:
                 key = (t.path, t.line)
                 if t.uid or key in new_uid:
                     return t.uid or new_uid[key]
-                while (u := "".join(secrets.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(6))) in used:
-                    pass
-                used.add(u)
-                new_uid[key] = u
-                return u
+                new_uid[key] = fresh_uid(used)
+                return new_uid[key]
 
             for it in items:
                 t = find(it)

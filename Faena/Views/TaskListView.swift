@@ -90,7 +90,8 @@ struct TaskListView: View {
     }
 
     private func matches(_ t: TaskItem) -> Bool {
-        t.text.localizedStandardContains(query) || t.note.localizedStandardContains(query)
+        if let code = ShortCode.test(query) { return code(t) }
+        return t.text.localizedStandardContains(query) || t.note.localizedStandardContains(query)
             || (t.notes ?? "").localizedStandardContains(query)
             || (store.summary(for: t)?.text.localizedStandardContains(query) ?? false)
     }
@@ -99,7 +100,7 @@ struct TaskListView: View {
         // Search everything (⌘F): all open tasks and those in Completadas, without filters.
         if searchingAll {
             var seen = Set<String>()
-            let hits = (store.tasks + store.logbook).filter { seen.insert($0.id).inserted && matches($0) }
+            let hits = (store.tasks + store.logbook).filter { seen.insert($0.id).inserted && matches($0) && !WorkView.hides($0) }
             return SmartList.byNote(hits, store.sectionContext(in: viewKey))
         }
         var items = allItems
@@ -231,6 +232,11 @@ struct TaskListView: View {
             .refreshable { await reload() }
             .task(id: list) { if list == .logbook { await store.loadLogbook() } }
             .onChange(of: destination) { _, _ in clearAI() }
+            // The task got another id (its text or its note changed): it's still the one open or selected.
+            .onChange(of: focusedTask?.id) { _, _ in
+                if let id = expanded.flatMap({ store.task(id: $0)?.id }), id != expanded { expanded = id }
+                if let id = selectedID.flatMap({ store.task(id: $0)?.id }), id != selectedID { selectedID = id }
+            }
             .alert("No se pudo agrupar", isPresented: Binding(get: { aiError != nil }, set: { if !$0 { aiError = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(aiError ?? "") }
@@ -362,6 +368,7 @@ struct TaskListView: View {
     @ViewBuilder private func platformList(_ sections: [TaskSection]) -> some View {
         #if os(macOS)
         // Custom selection (very light blue, like Things), not the system's intense blue.
+        ScrollViewReader { proxy in
         List { listContent(sections) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { listWidth = $0 }
             .focusable()
@@ -370,11 +377,11 @@ struct TaskListView: View {
             // With a card open, the keys are for typing in it (Esc closes it).
             .onKeyPress(.downArrow) {
                 guard expanded == nil || usesPanel else { return .ignored }
-                moveSelection(1, in: sections); return .handled
+                moveSelection(1, in: sections, proxy); return .handled
             }
             .onKeyPress(.upArrow) {
                 guard expanded == nil || usesPanel else { return .ignored }
-                moveSelection(-1, in: sections); return .handled
+                moveSelection(-1, in: sections, proxy); return .handled
             }
             .onKeyPress(.space) {
                 guard expanded == nil || usesPanel else { return .ignored }
@@ -395,6 +402,7 @@ struct TaskListView: View {
                 multi = Set(visibleIDs(sections))
                 expanded = nil
             }
+        }
         #else
         ScrollViewReader { proxy in
             List { listContent(sections) }
@@ -628,13 +636,29 @@ struct TaskListView: View {
         return sections.filter { !sectionFolded($0.id) }.flatMap { $0.tasks.map(\.id) }
     }
 
-    private func moveSelection(_ step: Int, in sections: [TaskSection]) {
+    /// The row of a task, for scrolling to it: its id depends on how the list is grouped now.
+    private func rowID(_ id: String, _ sections: [TaskSection]) -> String {
+        if let groups = shownGroups(sections) {
+            return GroupRow.rows(groups, order: sections.flatMap { $0.tasks.map(\.id) }, rest: "", isOpen: { !aiCollapsed.contains($0.id) })
+                .first { if case .item(id, _) = $0 { true } else { false } }?.id ?? id
+        }
+        return clustered ? "t:" + id : id
+    }
+
+    private func moveSelection(_ step: Int, in sections: [TaskSection], _ proxy: ScrollViewProxy? = nil) {
         let ids = visibleIDs(sections)
         guard !ids.isEmpty else { return }
         let i = selectedID.flatMap { ids.firstIndex(of: $0) } ?? (step > 0 ? -1 : ids.count)
         selectedID = ids[max(0, min(ids.count - 1, i + step))]
         // With the panel open, the arrows move between tasks in the panel.
         if expanded != nil { expanded = usesPanel ? selectedID : nil }
+        if let selectedID { proxy?.scrollTo(rowID(selectedID, sections)) }
+    }
+
+
+    /// Is this the task of the Claude panel? Its row stays marked while the panel is open, whatever is selected.
+    private func inClaude(_ t: TaskItem) -> Bool {
+        return false
     }
 
     /// Column view (Mac only), the same in every list. Do the columns fit while leaving the title a readable width? If
@@ -712,7 +736,7 @@ struct TaskListView: View {
         .listRowInsets(rowInsets())
         .listRowBackground(
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(rowSelected(t) ? Theme.selection : .clear)
+                .fill(rowSelected(t) || inClaude(t) ? Theme.selection : .clear)
                 .padding(.horizontal, rowInsets().leading - 8)
         )
     }
@@ -1467,6 +1491,11 @@ struct TaskMenu: View {
     var body: some View {
         Button { store.toggleComplete(task) } label: {
             Label(task.isOpen ? "Completar" : "Reabrir", systemImage: "checkmark.square")
+        }
+        if let c = task.code {
+            Button { ShortCode.copy(c); store.toast = tr("Copiado: \(c)") } label: { Label("Copiar \(c)", systemImage: "number") }
+        } else if task.isOpen {
+            Button { store.apply(task, TaskChanges(uid: true)) } label: { Label("Dar código TF", systemImage: "number") }
         }
         if task.isOpen {
             ColumnMenu(task: task)

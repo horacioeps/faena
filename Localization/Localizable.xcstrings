@@ -3394,6 +3394,23 @@
     }
    }
   },
+  "Cierra Faena y la abre otra vez en el mismo sitio": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Closes Faena and opens it again where you were"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Cierra Faena y la abre otra vez en el mismo sitio"
+     }
+    }
+   }
+  },
   "Clasificando %lld…": {
    "extractionState": "manual",
    "localizations": {
@@ -3899,6 +3916,40 @@
     }
    }
   },
+  "Copiado: %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Copied: %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Copiado: %@"
+     }
+    }
+   }
+  },
+  "Copiar %@": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Copy %@"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Copiar %@"
+     }
+    }
+   }
+  },
   "Corregir el texto": {
    "extractionState": "manual",
    "localizations": {
@@ -4082,6 +4133,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Da el día por revisado sin crear ninguna tarea"
+     }
+    }
+   }
+  },
+  "Dar código TF": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Give it a TF code"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Dar código TF"
      }
     }
    }
@@ -4745,6 +4813,40 @@
      "stringUnit": {
       "state": "translated",
       "value": "El aparato no tiene red. Los cambios se guardan y se envían al volver."
+     }
+    }
+   }
+  },
+  "El código de esta tarea": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The code of this task"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El código de esta tarea"
+     }
+    }
+   }
+  },
+  "El código de esta tarea. Clic: copiarlo": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "The code of this task. Click: copy it"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "El código de esta tarea. Clic: copiarlo"
      }
     }
    }
@@ -5696,6 +5798,23 @@
     }
    }
   },
+  "Escribe en la tarea un código corto, para nombrarla en Hypercoder o con Claude": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Writes a short code in the task, to name it in Hypercoder or with Claude"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Escribe en la tarea un código corto, para nombrarla en Hypercoder o con Claude"
+     }
+    }
+   }
+  },
   "Escribiendo…": {
    "extractionState": "manual",
    "localizations": {
@@ -6236,6 +6355,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Faena"
+     }
+    }
+   }
+  },
+  "Faena %@ está lista": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Faena %@ is ready"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Faena %@ está lista"
      }
     }
    }
@@ -6826,6 +6962,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Hasta el %@"
+     }
+    }
+   }
+  },
+  "Hay una versión nueva de Faena": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A new version of Faena is ready"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Hay una versión nueva de Faena"
      }
     }
    }
@@ -8754,6 +8907,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "No contesta"
+     }
+    }
+   }
+  },
+  "No encuentro TF-%@: puede que esté completada hace tiempo o borrada": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Can’t find TF-%@: it may have been completed long ago or deleted"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "No encuentro TF-%@: puede que esté completada hace tiempo o borrada"
      }
     }
    }
@@ -12284,6 +12454,57 @@
     }
    }
   },
+  "Reiniciando…": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Restarting…"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reiniciando…"
+     }
+    }
+   }
+  },
+  "Reiniciar": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Restart"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reiniciar"
+     }
+    }
+   }
+  },
+  "Reiniciar Faena": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Restart Faena"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Reiniciar Faena"
+     }
+    }
+   }
+  },
   "Relacionadas": {
    "extractionState": "manual",
    "localizations": {
@@ -14208,6 +14429,23 @@
      "stringUnit": {
       "state": "translated",
       "value": "Una sesión (1–2 h)"
+     }
+    }
+   }
+  },
+  "Una sesión de esta tarea. Clic: abrirla en Hypercoder": {
+   "extractionState": "manual",
+   "localizations": {
+    "en": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "A session of this task. Click: open it in Hypercoder"
+     }
+    },
+    "es": {
+     "stringUnit": {
+      "state": "translated",
+      "value": "Una sesión de esta tarea. Clic: abrirla en Hypercoder"
      }
     }
    }

@@ -51,7 +51,7 @@ targets:
       base:
         PRODUCT_NAME: Faena
         PRODUCT_BUNDLE_IDENTIFIER: $(FAENA_BUNDLE_ID)
-        MARKETING_VERSION: "0.36.0"
+        MARKETING_VERSION: "0.40.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: Faena/Resources/Info.plist
@@ -102,7 +102,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(FAENA_BUNDLE_ID).widget
-        MARKETING_VERSION: "0.36.0"
+        MARKETING_VERSION: "0.40.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_ENTITLEMENTS: FaenaWidget/FaenaWidget.entitlements
@@ -128,7 +128,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(FAENA_BUNDLE_ID).share
-        MARKETING_VERSION: "0.36.0"
+        MARKETING_VERSION: "0.40.0"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_ENTITLEMENTS: FaenaShare/FaenaShare.entitlements

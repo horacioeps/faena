@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.40.0 · 30 December 2026
+
+- **Short codes:** TF-ab12cd names a task and SH-k7m2pq a session of Hypercoder linked to it. They are under the title of the task; click one to copy it or to open the session. The search box finds them, and so does the MCP server. The task’s code is the 🆔 of Obsidian’s Tasks plugin, written only when you ask for it or link the task. Update the server too.
+
+## 0.38.0 · 30 December 2026
+
+- **Restart button** on the Mac: when a newer build is installed over the running app, a strip on top offers to restart. It comes back on the same page, with the open task saved.
+
 ## 0.36.0 · 29 December 2026
 
 - **Help inside the app:** a manual, the keyboard shortcuts and what is new. On the Mac, in the Help menu (⌘/ for the shortcuts); on iPhone and iPad, in Settings. The version at the bottom of the sidebar opens it too.

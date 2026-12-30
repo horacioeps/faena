@@ -276,15 +276,17 @@ final class TaskStore {
 
     // MARK: - Queries
 
-    /// `filtered: false` = without the tag and priority filters (for the sidebar counts).
-    func items(in list: SmartList, filtered: Bool = true) -> [TaskItem] {
+    /// `filtered: false` = without the tag and priority filters (for the sidebar counts). `everything`: also what the work
+    /// view hides.
+    func items(in list: SmartList, filtered: Bool = true, everything: Bool = false) -> [TaskItem] {
         let source = list == .logbook ? logbook : tasks
         let c = SmartList.Context(today: today)
         // Paused projects, or those with a review date in the future, don't appear in the lists.
         let hidden = list == .logbook ? [] : hiddenNodes.filter { $0.path != nil }
         return source.filter { t in
-            justCompleted.contains(t.id) || (list.matches(t, c) && (!filtered || passesFilters(t))
-                                             && (hidden.isEmpty || !hidden.contains { $0.owns(t) }))
+            (justCompleted.contains(t.id) || (list.matches(t, c) && (!filtered || passesFilters(t))
+                                              && (hidden.isEmpty || !hidden.contains { $0.owns(t) })))
+                && (everything || !WorkView.hides(t))
         }
     }
 
@@ -301,7 +303,7 @@ final class TaskStore {
     }
 
     var reviewDue: [StructureNode] {
-        structure.flattened.filter { $0.completed == nil && $0.paused != true && ($0.review.map { $0 <= today } ?? false) }
+        structure.flattened.filter { $0.completed == nil && $0.paused != true && ($0.review.map { $0 <= today } ?? false) && !WorkView.hides(path: $0.path) }
     }
 
     func setReview(_ n: StructureNode, _ day: String?) async {
@@ -322,7 +324,7 @@ final class TaskStore {
     func items(in node: StructureNode) -> [TaskItem] {
         let nodes = structure.flattened.filter { structure.isDescendant($0.key, of: node.key) && $0.path != nil }
         guard !nodes.isEmpty else { return [] }
-        return tasks.filter { t in
+        return visible.filter { t in
             (justCompleted.contains(t.id) || (t.isOpen && passesFilters(t))) && nodes.contains { $0.owns(t) }
         }
     }
@@ -379,7 +381,12 @@ final class TaskStore {
             // If there are still changes in flight, this response doesn't include them. When done, `send` requests
             // another reload.
             if let result = try await api.tasks(etag: pending.isEmpty ? etag : nil), sendsInFlight == 0 {
+                let heirs = Heirs.find(old: tasks, new: result.0.tasks)
                 tasks = result.0.tasks
+                for h in heirs {
+                    renamed[h.old] = h.new.id
+                    onRename?(h.old, h.new)
+                }
                 etag = result.1
                 let snapshot = tasks
                 if Bundle.main.bundleIdentifier != nil { Task.detached { await Reminders.reschedule(snapshot) } }
@@ -728,7 +735,7 @@ final class TaskStore {
 
     /// All its open tasks, whatever the filters say: the plan is the same as in Hypercoder.
     func planTasks(_ path: String) -> [TaskItem] {
-        let board = projectBoard, open = tasks.filter(\.isOpen)
+        let board = projectBoard, open = visible.filter(\.isOpen)
         return open.filter { $0.path == path }.sorted { $0.line < $1.line }
             + open.filter { $0.path != path && board.proposed[$0.id] == path }.sorted { ($0.path, $0.line) < ($1.path, $1.line) }
     }
@@ -803,7 +810,14 @@ final class TaskStore {
     private(set) var projectPrefs = ProjectPrefs()
 
     /// Goes through all the tasks: each view asks for it once per redraw.
-    var projectBoard: ProjectBoard { ProjectBoard(tasks: tasks, prefs: projectPrefs, today: today) }
+    var projectBoard: ProjectBoard {
+        var p = projectPrefs
+        p.pinned.removeAll { WorkView.hides(path: $0) }
+        p.hidden.removeAll { WorkView.hides(path: $0) }
+        return ProjectBoard(tasks: visible, prefs: p, today: today)
+    }
+    /// With everything, for what works on its own.
+    private var fullBoard: ProjectBoard { ProjectBoard(tasks: tasks, prefs: projectPrefs, today: today) }
 
     func projectName(_ path: String) -> String {
         path.isEmpty ? tr("Sin proyecto") : projectPrefs.names[path] ?? ProjectBoard.defaultName(path)
@@ -822,7 +836,7 @@ final class TaskStore {
     /// Open tasks of the project's note and the loose ones proposed for it. Empty path: the loose ones without a project.
     func items(inProject path: String) -> [TaskItem] {
         let board = projectBoard
-        return tasks.filter { t in
+        return visible.filter { t in
             guard justCompleted.contains(t.id) || (t.isOpen && passesFilters(t)) else { return false }
             return path.isEmpty ? board.orphans.contains(t.id) : t.path == path || board.proposed[t.id] == path
         }
@@ -876,7 +890,7 @@ final class TaskStore {
         #if os(macOS)
         guard Bundle.main.bundleIdentifier != nil, UserDefaults.standard.object(forKey: "tareas.clasesAuto") as? Bool ?? AppSettings.aiByDefault,
               !assigningProjects, Date() >= assignRetry, !AIRunner.onDevice, let api = APIClient.fromSettings() else { return }
-        let board = projectBoard
+        let board = fullBoard
         let projects = board.all
         let now = Date()
         let missing = tasks.filter { $0.isOpen && $0.proj == nil && $0.parent == nil && board.orphans.contains($0.id) && !assignTried.contains($0.id) }
@@ -1043,11 +1057,11 @@ final class TaskStore {
     /// The note that receives the tasks coming out of «Investigación diaria».
     private(set) var diaryDonePath: String?
 
-    var diaryCount: Int { diaryNotes.reduce(0) { $0 + $1.blocks.count } }
+    var diaryCount: Int { notes(.diary).reduce(0) { $0 + $1.blocks.count } }
     /// Those that are already tasks (open), newest at the top, as in their note.
     var diaryDone: [TaskItem] {
         guard let p = diaryDonePath else { return [] }
-        return tasks.filter { $0.path == p && $0.parent == nil && ($0.isOpen || justCompleted.contains($0.id)) }.sorted { $0.line < $1.line }
+        return visible.filter { $0.path == p && $0.parent == nil && ($0.isOpen || justCompleted.contains($0.id)) }.sorted { $0.line < $1.line }
     }
 
     func loadDiary(silent: Bool = false) async {
@@ -1550,7 +1564,13 @@ final class TaskStore {
     }
 
     func notes(_ s: BlockSource) -> [DailyNote] {
-        switch s { case .daily: dailyNotes; case .diary: diaryNotes; case .bookmarks: bookmarkNotes }
+        let all = switch s { case .daily: dailyNotes; case .diary: diaryNotes; case .bookmarks: bookmarkNotes }
+        guard all.contains(where: { $0.blocks.contains(where: WorkView.hides) }) else { return all }
+        return all.map { n in
+            var n = n
+            n.blocks.removeAll(where: WorkView.hides)
+            return n
+        }.filter { !$0.blocks.isEmpty }
     }
     func isLoading(_ s: BlockSource) -> Bool {
         switch s { case .daily: dailyLoading; case .diary: diaryLoading; case .bookmarks: bookmarksLoading }
@@ -1779,6 +1799,12 @@ final class TaskStore {
     }
 
     @ObservationIgnored private var cacheWrite: Task<Void, Never>?
+
+    /// Before a restart: waits (5 s at most) for the changes on their way and for the copy on disk. What can't be sent stays in the queue.
+    func settle() async {
+        for _ in 0..<50 where sendsInFlight > 0 { try? await Task.sleep(for: .milliseconds(100)) }
+        await cacheWrite?.value
+    }
 
     private func saveCache() {
         // Encoding about 2,000 tasks is slow: done off the main thread so the list doesn't stall.

@@ -365,6 +365,12 @@ class VaultHTTPTests(unittest.TestCase):
         self.assertFalse((self.root / "Inbox" / "No está.md").exists())
         use("set_status", id=new["id"], status="done")
         self.assertIn("Nueva por MCP", [x["text"] for x in use("done_tasks")["tasks"]])
+        coded = use("update_task", id=t["id"], give_code=True)["code"]
+        self.assertRegex(coded, "^TF-[a-z0-9]{6}$")
+        self.assertEqual((use("get_task", id=coded.lower())["id"], [x["id"] for x in use("search_tasks", text="go on with " + coded)["tasks"]]), (t["id"], [t["id"]]))
+        linked = use("update_task", id=coded, text="Llamar a Marta [▶ Claude: Garden](cursor://anthropic.claude-code/open?session=78997911-5b79-4771-9550-3c4fe28268aa) #work")
+        self.assertEqual((linked["sessions"], use("get_task", id="SH-m8qe2m")["code"]), (["SH-m8qe2m"], coded))
+        self.assertIn("No task", use("get_task", bad=True, id="TF-zzzzzz"))
         self.assertIn("Missing", use("get_task", bad=True))
         self.assertTrue(use("list_projects")["projects"])
         self.assertNotIn("secreto", json.dumps(use("list_tasks", list="all")))
@@ -679,6 +685,23 @@ class VaultHTTPTests(unittest.TestCase):
             self.assertEqual((status, p.read_text(encoding="utf-8")), (400, before))
         status, _ = self.call("POST", "/tasks/plan", {"items": [{**a, "add": [{**b, "raw": "- [ ] Otra cosa"}]}]})
         self.assertEqual((status, p.read_text(encoding="utf-8")), (409, before))
+
+    def test_short_code_when_asked_or_linked(self):
+        p = self.root / "Inbox" / "Proyecto.md"
+        a, b = self._named("Con bloque", "Pagar")
+        before = p.read_text(encoding="utf-8").splitlines()
+        _, t = self.call("PATCH", "/tasks/x", {**a, "changes": {"uid": True}})
+        self.assertRegex(t["raw"], r"^- \[ \] Con bloque 🛫 2026-11-01 🆔 [a-z0-9]{6} \^abc-1$")
+        _, same = self.call("PATCH", "/tasks/x", {"path": t["path"], "line": t["line"], "raw": t["raw"], "changes": {"uid": True, "due": "2026-12-01"}})
+        self.assertEqual(same["uid"], t["uid"])
+        link = "[▶ SH-abc: Garden](hypercoder://session/78997911-5b79-4771-9550-3c4fe28268aa)"
+        _, u = self.call("PATCH", "/tasks/x", {**b, "changes": {"text": "Pagar recibo " + link}})
+        self.assertRegex(u["uid"], "^[a-z0-9]{6}$")
+        self.assertEqual((u["text"], u["recurrence"]), ("Pagar recibo " + link, "every month"))
+        _, plain = self.call("PATCH", "/tasks/x", {**self._named("Llamar")[0], "changes": {"text": "Llamar a Ana #work"}})
+        self.assertIsNone(plain["uid"])
+        after = p.read_text(encoding="utf-8").splitlines()
+        self.assertEqual((len(before), len([1 for x, y in zip(before, after) if x != y])), (len(after), 3))
 
     def test_repeated_tasks_are_told_apart_by_their_line(self):
         _, data = self.call("GET", "/tasks")

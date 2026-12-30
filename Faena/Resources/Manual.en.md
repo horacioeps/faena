@@ -20,6 +20,13 @@ Click a task to open it in place, inside the list. The title and dates are on to
 - “View context” shows the lines around it in the note.
 - ✨ next to the title: it is a sentence by the AI, because the title was hard to understand. Open the task to see the original.
 
+### Codes: TF and SH {#codes}
+A short code to name a task (TF-ab12cd) or a session of Hypercoder (SH-k7m2pq). They are under the title when you open the task.
+
+- “Give it a TF code” writes the code in the task. It is the 🆔 of Obsidian’s Tasks plugin. Linking the task to a session writes it too.
+- Click the TF to copy it. Click an SH to open that session in Hypercoder (on iPhone and iPad, it is copied).
+- Type a code in the search box to find the task.
+
 ### Snooze {#snooze}
 Press B or ⌘B and choose a day. It changes the start date; the deadline stays the same.
 
@@ -122,6 +129,12 @@ Groups the tasks of the list by the criterion you choose. The groups are tempora
 A Claude Code session can find, create and change your tasks. For example: “what do I have today?” or “create a task for Friday”. It can’t delete them.
 
 - The program is `server/faena_mcp.py`. The top of the file says how to add it to Claude Code.
+
+### New version {#update}
+On the Mac, when a newer Faena is installed, a strip appears on top with a “Restart” button. It closes the app and opens it again on the same page.
+
+- Before closing, it saves the open task and waits for your changes to be sent.
+- It is also in the menu, Faena → “Restart Faena”.
 
 ### Settings {#settings}
 Server, tags, text size and what the AI does by itself. On the Mac, ⌘comma.

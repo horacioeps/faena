@@ -20,6 +20,13 @@ Un clic en una tarea la abre debajo, dentro de la lista. Arriba están el títul
 - «Ver contexto» enseña las líneas de la nota que hay alrededor.
 - ✨ junto al título: es una frase de la IA porque el título no se entendía. El original sale al abrirla.
 
+### Códigos TF y SH {#codes}
+Un código corto para nombrar una tarea (TF-ab12cd) o una sesión de Hypercoder (SH-k7m2pq). Están debajo del título, al abrir la tarea.
+
+- «Dar código TF» escribe el código en la tarea. Es el 🆔 del plugin Tasks de Obsidian. Al enlazarla con una sesión se pone solo.
+- Un clic en el TF lo copia. Un clic en un SH abre esa sesión en Hypercoder (en el iPhone y el iPad, lo copia).
+- En el buscador, escribe un código para encontrar la tarea.
+
 ### Posponer {#snooze}
 Pulsa B o ⌘B y elige un día. Cambia la fecha de inicio; la fecha límite no se toca.
 
@@ -122,6 +129,12 @@ Junta las tareas de la lista por el criterio que elijas. Los grupos son de quita
 Una sesión de Claude Code puede buscar, crear y cambiar tus tareas. Por ejemplo: «¿qué tengo hoy?» o «crea una tarea para el viernes». No puede borrarlas.
 
 - El programa es `server/faena_mcp.py`. Al principio del fichero dice cómo añadirlo a Claude Code.
+
+### Versión nueva {#update}
+En el Mac, cuando se instala una versión nueva de Faena, sale una franja arriba con el botón «Reiniciar». Cierra la app y la abre en la misma página.
+
+- Antes de cerrar guarda la tarea abierta y espera a que se envíen los cambios.
+- También está en el menú Faena → «Reiniciar Faena».
 
 ### Ajustes {#settings}
 Servidor, etiquetas, tamaño de letra y qué hace la IA por su cuenta. En el Mac, ⌘coma.

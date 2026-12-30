@@ -134,7 +134,7 @@ struct TaskRow: View {
         #else
         let status = hasStatus
         #endif
-        if (showNote && aiTitle == nil) || !tags.isEmpty || showsEL || hasDates || status {
+        if (showNote && aiTitle == nil) || !tags.isEmpty || showsEL || hasDates || status || task.uid != nil {
             HStack(spacing: 8) {
                 if showNote && aiTitle == nil { noteLink }
                 if !tags.isEmpty {
@@ -143,11 +143,13 @@ struct TaskRow: View {
                 }
                 if showsEL { ELPill(task: task) }
                 if hasDates { dates }
+                if let c = task.code { Text(verbatim: c).monospaced().foregroundStyle(.secondary).textRole(.meta).help("El código de esta tarea") }
                 if status { statusIcons }
             }
             .lineLimit(1)
         }
     }
+
 
     @ViewBuilder private var statusIcons: some View {
         HStack(spacing: 6) {

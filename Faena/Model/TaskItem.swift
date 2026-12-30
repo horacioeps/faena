@@ -169,6 +169,8 @@ struct TaskChanges: Encodable {
     var notes: String?
     var reminder: Field<String>?
     var recurrence: Field<String>?
+    /// `true`: the server gives it a short code (🆔) if it has none.
+    var uid: Bool?
 
     /// Tags to add or remove (anywhere in the line).
     struct TagChange: Encodable {
@@ -176,7 +178,7 @@ struct TaskChanges: Encodable {
         var remove: [String] = []
     }
 
-    enum CodingKeys: String, CodingKey { case status, text, start, due, scheduled, priority, tags, notes, reminder, recurrence }
+    enum CodingKeys: String, CodingKey { case status, text, start, due, scheduled, priority, tags, notes, reminder, recurrence, uid }
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -190,6 +192,7 @@ struct TaskChanges: Encodable {
         try c.encodeIfPresent(notes, forKey: .notes)
         try c.encodeIfPresent(reminder, forKey: .reminder)
         try c.encodeIfPresent(recurrence, forKey: .recurrence)
+        try c.encodeIfPresent(uid, forKey: .uid)
     }
 
     /// Applies the change locally so the interface responds instantly.

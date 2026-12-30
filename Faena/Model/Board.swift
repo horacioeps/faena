@@ -93,13 +93,13 @@ enum BoardScope: Hashable {
 extension TaskStore {
     /// The tasks of each column, the important ones first. Finished ones: today's, or the last two weeks' in the rest.
     func boardTasks(_ scope: BoardScope) -> [String: [TaskItem]] {
-        var open: [TaskItem], done = (logbook + tasks.filter { !$0.isOpen }).filter(passesFilters)
+        var open: [TaskItem], done = (logbook + tasks.filter { !$0.isOpen }).filter { passesFilters($0) && !WorkView.hides($0) }
         switch scope {
         case .today:
             open = items(in: .today)
             done = done.filter { ($0.done ?? $0.cancelled) == today }
         case .all:
-            open = tasks.filter { $0.isOpen && passesFilters($0) }
+            open = visible.filter { $0.isOpen && passesFilters($0) }
         case .project(let path):
             open = items(inProject: path)
             done = done.filter { $0.path == path || $0.proj == path }

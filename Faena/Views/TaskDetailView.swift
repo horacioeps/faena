@@ -28,7 +28,8 @@ struct TaskDetailView: View {
                     Button { openURL(ObsidianLink.url(for: t)) } label: {
                         Label("Abrir «\(t.note)» en Obsidian", systemImage: "doc.text")
                     }
-                    ForEach(t.links) { link in
+                    CodeLine(task: t)
+                    ForEach(t.otherLinks) { link in
                         Button { openURL(link.url) } label: {
                             Label(link.title, systemImage: link.isObsidian ? "arrow.up.forward.app" : "link")
                                 .lineLimit(1)

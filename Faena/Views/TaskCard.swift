@@ -72,6 +72,7 @@ struct TaskCard: View {
                     titleField
                     #endif
                     summaryLine
+                    CodeLine(task: task).padding(.top, 2)
                 }
             }
 
@@ -81,7 +82,7 @@ struct TaskCard: View {
                 }
                 // As in Obsidian: bullets and indentation; a click edits them.
                 NotesEditor(text: $notes, commit: save, placeholder: tr("Añadir notas"))
-                if !task.links.isEmpty { links }
+                if !task.otherLinks.isEmpty { links }
                 // An AI proposal asks for an answer: it shows without opening the details.
                 if task.isOpen, store.advice(task) != nil || store.advising.contains(store.adviceKey(task)) {
                     TaskAdviceBox(task: task, inset: 0)
@@ -131,6 +132,9 @@ struct TaskCard: View {
             if notes == baseNotes { notes = Eliminator.userNotes(new); baseNotes = notes }
         }
         .onDisappear(perform: save)
+        #if os(macOS)
+        .onReceive(NotificationCenter.default.publisher(for: AppUpdate.willRestart)) { _ in save() }
+        #endif
         .onKeyPress(.escape) { save(); close(); return .handled }
         .sheet(item: $picking) { p in
             DatePickSheet(kind: p, task: task)
@@ -346,7 +350,7 @@ struct TaskCard: View {
 
     private var links: some View {
         FlowLayout(spacing: Gap.m) {
-            ForEach(task.links) { link in
+            ForEach(task.otherLinks) { link in
                 Button { openURL(link.url) } label: {
                     HStack(spacing: 5) { Image(systemName: link.isObsidian ? "arrow.up.forward.app" : "link"); Text(link.title).lineLimit(1) }
                         .textRole(.meta)
